@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tulipanes Nocturnos - KLK Mami</title>
+    <!-- Tipografías elegantes con fallbacks del sistema -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400;1,500&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           VARIABLES Y RESET GENERAL
+           ========================================================================== */
+        :root {
+            --bg-dark: #020608;
+            --bg-mid: #0a1418;
+            --tulip-pink-light: #ff9bb3;
+            --tulip-pink-mid: #f26487;
+            --tulip-pink-dark: #c93b60;
+            --tulip-inner: #8f1d3b;
+            --stamen-gold: #ffe066;
+            --stem-brown-light: #8c6239;
+            --stem-brown-dark: #4a3118;
+            --leaf-green-bright: #248f48;
+            --leaf-green-mid: #145e2e;
+            --leaf-green-dark: #082e15;
+            --grass-bright: #34c759;
+            --grass-dark: #0a3d19;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            min-height: 100dvh;
+            overflow: hidden;
+            background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-mid) 100%);
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #ffffff;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* ==========================================================================
+           FONDO NOCTURNO Y ESTRELLAS (COMPARTIDO POR AMBAS PANTALLAS)
+           ========================================================================== */
+        .night-backdrop {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(22, 54, 62, 0.52) 0%, rgba(10, 20, 24, 0.88) 45%, #020608 85%),
+                linear-gradient(180deg, #020608 0%, #0a1418 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .stars-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: #ffffff;
+            border-radius: 50%;
+            opacity: 0.25;
+            animation: twinkle var(--dur, 4s) ease-in-out infinite alternate;
+            animation-delay: var(--delay, 0s);
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.12; transform: scale(0.8); }
+            100% { opacity: 0.75; transform: scale(1.2); }
+        }
+
+        /* ==========================================================================
+           1. PANTALLA DE BIENVENIDA (#welcomeScreen) - VISIBLE AL CARGAR
+           ========================================================================== */
+        #welcomeScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: radial-gradient(circle at 50% 45%, rgba(18, 42, 49, 0.45) 0%, rgba(2, 6, 8, 0.82) 70%);
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.8s;
+        }
+
+        #welcomeScreen.fade-out {
+            opacity: 0;
+            transform: scale(1.04);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .welcome-card {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            padding: 2.75rem 2.25rem;
+            border-radius: 2rem;
+            background: rgba(10, 20, 24, 0.65);
+            border: 1px solid rgba(255, 155, 179, 0.28);
+            box-shadow:
+                0 25px 65px rgba(0, 0, 0, 0.75),
+                0 0 40px rgba(242, 100, 135, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1.5rem;
+            animation: cardEntrance 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .romantic-phrase {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-style: italic;
+            font-size: clamp(1.02rem, 2.8vw, 1.22rem);
+            line-height: 1.65;
+            color: rgba(255, 236, 241, 0.9);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+            max-width: 440px;
+        }
+
+        .welcome-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .welcome-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(2.25rem, 6.5vw, 3.2rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            color: #ffffff;
+        }
+
+        .welcome-title .name {
+            background: linear-gradient(135deg, #ff9bb3 0%, #f26487 48%, #ffe066 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 16px rgba(242, 100, 135, 0.5));
+        }
+
+        .welcome-subtitle {
+            font-size: clamp(0.95rem, 2.8vw, 1.15rem);
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(210, 230, 236, 0.8);
+        }
+
+        .tulip-emoji {
+            font-size: 3.6rem;
+            line-height: 1;
+            margin: 0.25rem 0;
+            filter: drop-shadow(0 0 20px rgba(255, 118, 150, 0.6));
+            animation: gentleFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+            50% { transform: translateY(-9px) rotate(4deg) scale(1.07); }
+        }
+
+        .cta-btn {
+            position: relative;
+            margin-top: 0.5rem;
+            padding: 0.95rem 2.4rem;
+            border-radius: 9999px;
+            border: 1.5px solid rgba(255, 224, 102, 0.65);
+            background: linear-gradient(135deg, rgba(242, 100, 135, 0.92) 0%, rgba(201, 59, 96, 0.95) 100%);
+            color: #ffffff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            box-shadow:
+                0 10px 30px rgba(242, 100, 135, 0.4),
+                0 0 18px rgba(255, 224, 102, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.28s ease,
+                        border-color 0.28s ease;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px) scale(1.04);
+            border-color: #ffe066;
+        }
+
+        /* ==========================================================================
+           2. PANTALLA DE FLORES (#flowersScreen)
+           ========================================================================== */
+        #flowersScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            overflow: hidden;
+            perspective: 1000px;
+            opacity: 0;
+            transition: opacity 0.9s ease;
+        }
+
+        #flowersScreen.is-active { opacity: 1; }
+        #flowersScreen.not-started * { animation-play-state: paused !important; }
+
+        .ambient-aura {
+            position: absolute;
+            top: 32%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 48vmin;
+            height: 48vmin;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 128, 160, 0.18) 0%, rgba(56, 163, 165, 0.09) 45%, transparent 72%);
+            filter: blur(20px);
+            pointer-events: none;
+            z-index: 1;
+            animation: pulseAura 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseAura {
+            0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.75; }
+            100% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+        }
+
+        .flowers-stage {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 5;
+            transition: transform 0.25s ease-out;
+        }
+
+        .flowers {
+            position: relative;
+            width: 72vmin;
+            height: 86vmin;
+            transform-origin: bottom center;
+        }
+
+        /* ==========================================================================
+           TULIPANES ROSAS
+           ========================================================================== */
+        .tulip {
+            position: absolute;
+            bottom: 8vmin;
+            transform-origin: bottom center;
+            z-index: 10;
+            cursor: pointer;
+            transition: filter 0.3s ease;
+        }
+
+        .tulip:hover { filter: brightness(1.08); }
+        .tulip--center { left: 50%; transform: translateX(-50%); z-index: 12; animation: swayCenter 4.8s ease-in-out infinite; }
+        .tulip--left { left: 38.5%; transform: rotate(-18deg); z-index: 11; animation: swayLeft 5.2s ease-in-out infinite; }
+        .tulip--right { left: 59.5%; transform: rotate(17deg); z-index: 11; animation: swayRight 5s ease-in-out infinite; }
+
+        @keyframes swayCenter {
+            0%, 100% { transform: translateX(-50%) rotate(-1.5deg); }
+            50% { transform: translateX(-50%) rotate(1.8deg); }
+        }
+        @keyframes swayLeft {
+            0%, 100% { transform: rotate(-19deg); }
+            50% { transform: rotate(-15.5deg); }
+        }
+        @keyframes swayRight {
+            0%, 100% { transform: rotate(16deg); }
+            50% { transform: rotate(19.5deg); }
+        }
+
+        .tulip.is-nudged .tulip__head { animation: headBob 0.75s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+        @keyframes headBob {
+            0% { transform: translateX(-50%) scale(1) rotate(0deg); }
+            30% { transform: translateX(-50%) scale(1.13, 0.91) rotate(-6deg); }
+            65% { transform: translateX(-50%) scale(0.96, 1.06) rotate(4deg); }
+            100% { transform: translateX(-50%) scale(1) rotate(0deg); }
+        }
+
+        .tulip__stem {
+            width: 0.78vmin;
+            background: linear-gradient(to top, #1b180e 0%, var(--stem-brown-dark) 28%, #6d5c32 65%, var(--stem-brown-light) 100%);
+            border-radius: 1vmin;
+            transform-origin: bottom center;
+            box-shadow: inset -0.15vmin 0 0.2vmin rgba(0, 0, 0, 0.45);
+        }
+
+        .tulip--center .tulip__stem { height: 44vmin; animation: growStemCenter 2.4s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        .tulip--left .tulip__stem { height: 36vmin; animation: growStemSide 2.2s 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        .tulip--right .tulip__stem { height: 38vmin; animation: growStemSide 2.3s 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+        @keyframes growStemCenter {
+            0% { height: 0; opacity: 0; }
+            100% { height: 44vmin; opacity: 1; }
+        }
+        @keyframes growStemSide {
+            0% { transform: scaleY(0); opacity: 0; }
+            100% { transform: scaleY(1); opacity: 1; }
+        }
+
+        .tulip__head {
+            position: absolute;
+            top: -10.5vmin;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 9.2vmin;
+            height: 11.2vmin;
+            transform-origin: bottom center;
+            filter: drop-shadow(0 0 1.4vmin rgba(255, 118, 150, 0.45));
+        }
+
+        .tulip--center .tulip__head { animation: bloomHead 1.4s 1.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+        .tulip--left .tulip__head { width: 8.6vmin; height: 10.5vmin; top: -9.8vmin; animation: bloomHead 1.4s 1.8s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+        .tulip--right .tulip__head { width: 8.8vmin; height: 10.7vmin; top: -10vmin; animation: bloomHead 1.4s 1.9s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+
+        @keyframes bloomHead {
+            0% { transform: translateX(-50%) scale(0); opacity: 0; }
+            60% { opacity: 1; }
+            100% { transform: translateX(-50%) scale(1); opacity: 1; }
+        }
+
+        .tulip__petal-back {
+            position: absolute;
+            bottom: 1.5vmin;
+            width: 4.4vmin;
+            height: 8.2vmin;
+            background: linear-gradient(to top, var(--tulip-inner) 0%, var(--tulip-pink-dark) 55%, var(--tulip-pink-mid) 100%);
+            border-radius: 50% 50% 20% 20% / 65% 65% 35% 35%;
+        }
+
+        .tulip__petal-back--left { left: 1.2vmin; transform: rotate(-14deg); }
+        .tulip__petal-back--right { right: 1.2vmin; transform: rotate(14deg); }
+
+        .tulip__stamens {
+            position: absolute;
+            top: 0.4vmin;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3.4vmin;
+            height: 3vmin;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            z-index: 2;
+        }
+
+        .stamen { position: relative; width: 0.25vmin; height: 2.1vmin; background: #ffd166; border-radius: 0.2vmin; }
+        .stamen::before {
+            content: '';
+            position: absolute;
+            top: -0.45vmin;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0.65vmin;
+            height: 0.5vmin;
+            background: #fff3b0;
+            border-radius: 50%;
+            box-shadow: 0 0 0.6vmin #ffd166;
+        }
+
+        .stamen:nth-child(1) { transform: rotate(-18deg) translateY(0.2vmin); }
+        .stamen:nth-child(2) { height: 2.5vmin; }
+        .stamen:nth-child(3) { transform: rotate(18deg) translateY(0.2vmin); }
+
+        .tulip__petal-center {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 5.4vmin;
+            height: 9.8vmin;
+            background: radial-gradient(ellipse at 50% 25%, var(--tulip-pink-light) 0%, var(--tulip-pink-mid) 58%, var(--tulip-pink-dark) 100%);
+            border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+            z-index: 3;
+        }
+
+        .tulip__petal-side { position: absolute; bottom: 0.2vmin; width: 4.8vmin; height: 9.4vmin; z-index: 4; }
+        .tulip__petal-side--left {
+            left: 0.1vmin;
+            background: linear-gradient(135deg, var(--tulip-pink-light) 0%, var(--tulip-pink-mid) 55%, var(--tulip-pink-dark) 100%);
+            border-radius: 65% 35% 20% 75% / 58% 45% 35% 62%;
+            transform: rotate(-10deg);
+        }
+        .tulip__petal-side--right {
+            right: 0.1vmin;
+            background: linear-gradient(225deg, var(--tulip-pink-light) 0%, var(--tulip-pink-mid) 55%, var(--tulip-pink-dark) 100%);
+            border-radius: 35% 65% 75% 20% / 45% 58% 62% 35%;
+            transform: rotate(10deg);
+        }
+
+        /* ==========================================================================
+           HOJAS, HELECHOS Y HIERBA
+           ========================================================================== */
+        .tulip-leaf {
+            position: absolute;
+            bottom: 10vmin;
+            transform-origin: bottom center;
+            z-index: 9;
+            animation: growLeaf 2s var(--d, 1s) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        }
+
+        @keyframes growLeaf {
+            0% { transform: rotate(var(--rot, 0deg)) scale(0); opacity: 0; }
+            100% { transform: rotate(var(--rot, 0deg)) scale(1); opacity: 1; }
+        }
+
+        .tulip-leaf__blade {
+            width: var(--w, 4.5vmin);
+            height: var(--h, 24vmin);
+            background: linear-gradient(to top, var(--leaf-green-dark) 0%, var(--leaf-green-mid) 55%, var(--leaf-green-bright) 100%);
+            border-radius: 100% 0% 100% 0% / 85% 15% 85% 15%;
+        }
+
+        .tulip-leaf--mirror .tulip-leaf__blade { border-radius: 0% 100% 0% 100% / 15% 85% 15% 85%; }
+        .tulip-leaf--1 { left: 43%; --rot: -26deg; --w: 4.2vmin; --h: 23vmin; --d: 0.9s; }
+        .tulip-leaf--2 { left: 50%; --rot: 14deg;  --w: 4.6vmin; --h: 26vmin; --d: 1.1s; }
+        .tulip-leaf--3 { left: 52%; --rot: 34deg;  --w: 4.3vmin; --h: 22vmin; --d: 1.3s; }
+        .tulip-leaf--4 { left: 45%; --rot: -10deg; --w: 3.8vmin; --h: 19vmin; --d: 1.4s; z-index: 13; }
+
+        .fern-cluster { position: absolute; bottom: 4vmin; transform-origin: bottom center; z-index: 7; animation: growLeaf 2.2s var(--d, 1.4s) ease-out backwards; }
+        .fern-cluster--left { left: 33%; --rot: -32deg; --d: 1.3s; }
+        .fern-cluster--right { left: 58%; --rot: 38deg; --d: 1.5s; }
+        .fern-cluster--front { left: 47%; bottom: 2vmin; --rot: -8deg; --d: 1.7s; z-index: 14; }
+        .fern-stem { position: relative; width: 0.4vmin; height: 20vmin; background: linear-gradient(to top, #04170a, #125429); border-radius: 1vmin; }
+        .fern-cluster--front .fern-stem { height: 15vmin; }
+        .fern-leaflet { position: absolute; width: 4.8vmin; height: 2.6vmin; background: radial-gradient(circle at 25% 50%, var(--leaf-green-bright), var(--leaf-green-mid) 65%, var(--leaf-green-dark) 100%); border-radius: 50%; opacity: 0.92; }
+        .fern-cluster--front .fern-leaflet { width: 3.4vmin; height: 1.7vmin; }
+        .fern-leaflet:nth-child(1) { bottom: 3vmin; left: -4.4vmin; transform: rotate(-25deg); }
+        .fern-leaflet:nth-child(2) { bottom: 3.5vmin; right: -4.4vmin; transform: rotate(25deg); }
+        .fern-leaflet:nth-child(3) { bottom: 6.5vmin; left: -4.6vmin; transform: rotate(-20deg); }
+        .fern-leaflet:nth-child(4) { bottom: 7vmin; right: -4.6vmin; transform: rotate(20deg); }
+        .fern-leaflet:nth-child(5) { bottom: 10vmin; left: -4.2vmin; transform: rotate(-15deg); }
+        .fern-leaflet:nth-child(6) { bottom: 10.5vmin; right: -4.2vmin; transform: rotate(15deg); }
+        .fern-leaflet:nth-child(7) { bottom: 13.5vmin; left: -3.5vmin; transform: rotate(-10deg); }
+        .fern-leaflet:nth-child(8) { bottom: 14vmin; right: -3.5vmin; transform: rotate(10deg); }
+        .fern-leaflet:nth-child(9) { top: -1.5vmin; left: -1.5vmin; width: 3.4vmin; transform: rotate(90deg); }
+
+        .grass-tuft { position: absolute; bottom: 0; transform-origin: bottom center; z-index: 15; }
+        .blade {
+            position: absolute;
+            bottom: 0;
+            width: var(--bw, 1.1vmin);
+            height: var(--bh, 30vmin);
+            background: linear-gradient(to top, rgba(3, 18, 8, 0) 0%, var(--grass-dark) 22%, var(--grass-bright) 95%, #7bf1a8 100%);
+            border-radius: 100% 0% 0% 0% / 100% 0% 0% 0%;
+            transform-origin: bottom center;
+            transform: rotate(var(--br, 0deg));
+            animation: growBlade 2s var(--bd, 0.5s) cubic-bezier(0.22, 1, 0.36, 1) backwards, swayBlade var(--bs, 4s) ease-in-out infinite alternate;
+            animation-delay: var(--bd, 0.5s), calc(var(--bd, 0.5s) + 1.8s);
+        }
+        .blade--right-curve { border-radius: 0% 100% 0% 0% / 0% 100% 0% 0%; }
+
+        @keyframes growBlade {
+            0% { transform: rotate(var(--br, 0deg)) scaleY(0); opacity: 0; }
+            100% { transform: rotate(var(--br, 0deg)) scaleY(1); opacity: 1; }
+        }
+        @keyframes swayBlade {
+            0% { transform: rotate(calc(var(--br, 0deg) - 2.5deg)); }
+            100% { transform: rotate(calc(var(--br, 0deg) + 2.5deg)); }
+        }
+
+        .grass-tuft--left-tall { left: 16%; bottom: 4vmin; z-index: 8; }
+        .grass-tuft--right-tall { right: 17%; bottom: 3vmin; z-index: 8; }
+        .grass-tuft--center-tall { left: 49%; bottom: 0; z-index: 16; }
+        .grass-tuft--base { bottom: 0.5vmin; z-index: 18; }
+
+        .bottom-vignette {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 11vmin;
+            background: linear-gradient(to top, #020608 18%, rgba(2, 6, 8, 0) 100%);
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* ==========================================================================
+           DESTELLOS
+           ========================================================================== */
+        .sparkles-container { position: absolute; top: 8%; left: 50%; transform: translateX(-50%); width: 44vmin; height: 36vmin; pointer-events: none; z-index: 25; }
+        .sparkle {
+            position: absolute;
+            width: var(--size, 0.65vmin);
+            height: var(--size, 0.65vmin);
+            border-radius: 50%;
+            background-color: var(--color, #ffe066);
+            box-shadow: 0 0 1.2vmin var(--color, #ffe066);
+            opacity: 0;
+            animation: floatSparkle var(--dur, 4.5s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+        @keyframes floatSparkle {
+            0% { opacity: 0; transform: translate(0, 2vmin) scale(0.4); }
+            25% { opacity: 0.95; transform: translate(var(--dx1, -1vmin), -1vmin) scale(1); }
+            70% { opacity: 0.85; transform: translate(var(--dx2, 1.5vmin), -5vmin) scale(0.9); }
+            100% { opacity: 0; transform: translate(var(--dx3, -0.5vmin), -8.5vmin) scale(0.3); }
+        }
+        .burst-sparkle { position: fixed; border-radius: 50%; pointer-events: none; z-index: 60; animation: burstOut 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes burstOut {
+            0% { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.1); }
+        }
+
+        /* ==========================================================================
+           CONTROLES, SPOTIFY, MÚSICA LOCAL Y MINI REPRODUCTOR
+           ========================================================================== */
+        .ui-controls { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 40; display: flex; gap: 0.65rem; }
+
+        .btn-glass {
+            background: rgba(10, 20, 24, 0.65);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 155, 179, 0.26);
+            color: rgba(255, 235, 240, 0.9);
+            padding: 0.55rem 1.05rem;
+            border-radius: 9999px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: all 0.25s ease;
+        }
+
+        .btn-glass:hover { background: rgba(242, 100, 135, 0.24); border-color: rgba(255, 224, 102, 0.55); color: #fff; transform: translateY(-1px); }
+        .btn-glass svg { width: 14px; height: 14px; }
+        .btn-glass.is-playing { border-color: rgba(255, 224, 102, 0.55); }
+
+        .btn-spotify { border-color: rgba(29, 185, 84, 0.45); color: #b9f6ca; }
+        .btn-spotify:hover, .btn-spotify.is-open { background: rgba(29, 185, 84, 0.22); border-color: #1ed760; color: #fff; }
+
+        .spotify-panel, .local-panel {
+            position: fixed;
+            bottom: 4.8rem;
+            right: 1.5rem;
+            width: min(390px, calc(100vw - 2rem));
+            max-height: min(74vh, 560px);
+            z-index: 45;
+            background: rgba(8, 18, 20, 0.9);
+            backdrop-filter: blur(16px);
+            border-radius: 1.25rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+            padding: 0.9rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.65rem;
+            overflow-y: auto;
+        }
+
+        .spotify-panel { border: 1px solid rgba(29, 185, 84, 0.38); }
+        .local-panel { border: 1px solid rgba(255, 155, 179, 0.35); z-index: 46; }
+        .spotify-panel.is-open, .local-panel.is-open { display: flex; }
+
+        .spotify-panel__header, .local-panel__header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+        .spotify-panel__title { font-size: 0.86rem; font-weight: 700; color: #1ed760; display: flex; align-items: center; gap: 0.4rem; }
+        .local-panel__title { font-size: 0.86rem; font-weight: 700; color: #ff9bb3; display: flex; align-items: center; gap: 0.4rem; }
+
+        .spotify-close { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #e8fff1; width: 26px; height: 26px; border-radius: 9999px; cursor: pointer; font-size: 0.8rem; }
+
+        .gallery-panel {
+            position: fixed;
+            bottom: 4.8rem;
+            right: 1.5rem;
+            width: min(370px, calc(100vw - 2rem));
+            max-height: min(70vh, 520px);
+            z-index: 47;
+            background: rgba(8, 18, 20, 0.92);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 224, 102, 0.35);
+            border-radius: 1.25rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
+            padding: 0.9rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.65rem;
+            overflow-y: auto;
+        }
+        .gallery-panel.is-open { display: flex; }
+        .gallery-panel__header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+        .gallery-panel__title { font-size: 0.86rem; font-weight: 700; color: #ffe066; display: flex; align-items: center; gap: 0.4rem; }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+        .gallery-card {
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.85rem;
+            padding: 0.35rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            cursor: pointer;
+            text-align: left;
+            color: #fff;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        .gallery-card:hover { transform: translateY(-1px); border-color: rgba(255, 224, 102, 0.55); }
+        .gallery-card.is-active { border-color: #ffe066; background: rgba(255, 224, 102, 0.14); }
+        .gallery-card__thumb {
+            width: 100%;
+            height: 78px;
+            border-radius: 0.6rem;
+            object-fit: cover;
+            background: radial-gradient(circle at 50% 45%, rgba(242, 100, 135, 0.35), rgba(8, 24, 28, 0.95));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            overflow: hidden;
+        }
+        .gallery-card__label { font-size: 0.72rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .gallery-card__del {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(2, 6, 8, 0.78);
+            color: #ffd6e0;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+
+        .custom-image-stage {
+            position: relative;
+            width: min(88vw, 920px);
+            max-height: 74vh;
+            margin: auto;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 12;
+            padding: 1rem;
+        }
+        .custom-image-stage.is-active { display: flex; }
+        .custom-image-stage__img {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: 1.4rem;
+            object-fit: contain;
+            border: 1.5px solid rgba(255, 224, 102, 0.42);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8), 0 0 36px rgba(242, 100, 135, 0.22);
+        }
+
+        .spotify-tabs, .local-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; background: rgba(255, 255, 255, 0.05); padding: 0.25rem; border-radius: 0.75rem; }
+        .spotify-tab, .local-tab { background: transparent; border: none; color: rgba(235, 245, 240, 0.75); padding: 0.4rem; border-radius: 0.55rem; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+        .spotify-tab.is-active { background: rgba(29, 185, 84, 0.28); color: #fff; }
+        .local-tab.is-active { background: rgba(242, 100, 135, 0.32); color: #fff; }
+
+        .spotify-form { display: flex; flex-direction: column; gap: 0.45rem; }
+        .spotify-form__row, .local-actions, .local-search-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+        .spotify-select, .spotify-input, .local-search-input {
+            background: rgba(2, 10, 12, 0.75);
+            border: 1px solid rgba(29, 185, 84, 0.35);
+            color: #fff;
+            border-radius: 0.65rem;
+            padding: 0.48rem 0.65rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.75rem;
+            outline: none;
+        }
+        .local-search-input { flex: 1; min-width: 0; border-color: rgba(255, 155, 179, 0.32); }
+        .spotify-input { flex: 1; min-width: 0; }
+
+        .spotify-submit { background: linear-gradient(135deg, #1db954, #159943); border: none; color: #041309; font-weight: 700; font-size: 0.78rem; padding: 0.5rem 0.9rem; border-radius: 0.65rem; cursor: pointer; }
+        .local-btn-primary { background: linear-gradient(135deg, #f26487, #c93b60); border: none; color: #fff; font-weight: 600; font-size: 0.76rem; padding: 0.48rem 0.85rem; border-radius: 0.65rem; cursor: pointer; }
+
+        .spotify-embed-wrap { width: 100%; border-radius: 0.85rem; overflow: hidden; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(29, 185, 84, 0.22); min-height: 152px; }
+        .spotify-embed-wrap iframe { width: 100%; height: 352px; border: 0; display: block; }
+        .spotify-embed-wrap.is-compact iframe { height: 152px; }
+
+        .spotify-history-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; color: rgba(185, 246, 202, 0.85); }
+        .spotify-filters { display: flex; gap: 0.3rem; flex-wrap: wrap; margin: 0.35rem 0; }
+        .spotify-filter-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(29, 185, 84, 0.22); color: rgba(205, 245, 220, 0.8); border-radius: 9999px; padding: 0.18rem 0.55rem; font-size: 0.68rem; font-weight: 600; cursor: pointer; }
+        .spotify-filter-btn.is-active { background: rgba(29, 185, 84, 0.28); border-color: #1ed760; color: #fff; }
+        .spotify-clear-btn { background: transparent; border: 1px solid rgba(255, 255, 255, 0.16); color: #ffd6e0; border-radius: 9999px; padding: 0.2rem 0.55rem; font-size: 0.7rem; cursor: pointer; }
+
+        .spotify-history-list, .local-history-list { display: flex; flex-direction: column; gap: 0.35rem; }
+        .spotify-item, .local-item { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 0.65rem; padding: 0.45rem 0.6rem; font-size: 0.74rem; }
+        .spotify-item.is-active { border-color: #1ed760; background: rgba(29, 185, 84, 0.18); }
+        .spotify-item__play, .local-item__play { background: transparent; border: none; color: #fff; text-align: left; flex: 1; min-width: 0; cursor: pointer; display: flex; flex-direction: column; gap: 0.1rem; }
+        .spotify-item__badge { font-size: 0.65rem; text-transform: uppercase; color: #1ed760; font-weight: 700; }
+        .spotify-item__meta, .local-item__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+        .local-item__path { font-size: 0.67rem; color: rgba(255, 224, 102, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .spotify-item__del { background: transparent; border: none; color: rgba(255, 180, 195, 0.8); cursor: pointer; font-size: 0.78rem; padding: 0.15rem 0.35rem; }
+
+        /* Mini reproductor redondo arriba a la izquierda */
+        .mini-player {
+            position: fixed;
+            top: 1.15rem;
+            left: 1.15rem;
+            z-index: 48;
+            display: none;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.35rem 0.65rem 0.35rem 0.35rem;
+            border-radius: 9999px;
+            background: rgba(10, 20, 24, 0.78);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 155, 179, 0.32);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62);
+            max-width: min(320px, calc(100vw - 2rem));
+        }
+        .mini-player.is-visible { display: inline-flex; }
+        .mini-player.is-spotify { border-color: rgba(29, 185, 84, 0.45); }
+
+        .mini-player__cover {
+            width: 42px;
+            height: 42px;
+            border-radius: 9999px;
+            flex-shrink: 0;
+            background: radial-gradient(circle at 35% 30%, #ff9bb3 0%, #c93b60 65%, #3b0d1d 100%);
+            border: 1.5px solid rgba(255, 224, 102, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+        }
+        .mini-player.is-spotify .mini-player__cover { background: radial-gradient(circle at 35% 30%, #1ed760 0%, #159943 70%, #072912 100%); border-color: rgba(185, 246, 202, 0.7); }
+        .mini-player__cover.is-spinning { animation: spinCover 9s linear infinite; }
+        @keyframes spinCover { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .mini-player__meta { display: flex; flex-direction: column; min-width: 0; margin-right: 0.15rem; }
+        .mini-player__title { font-size: 0.74rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 112px; }
+        .mini-player__source { font-size: 0.62rem; color: rgba(255, 224, 102, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 112px; }
+        .mini-player.is-spotify .mini-player__source { color: #b9f6ca; }
+
+        .mini-player__controls { display: flex; align-items: center; gap: 0.3rem; }
+        .mini-btn { width: 30px; height: 30px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 0.72rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .mini-btn--play { width: 34px; height: 34px; background: linear-gradient(135deg, #f26487, #c93b60); border-color: rgba(255, 224, 102, 0.6); font-size: 0.78rem; }
+        .mini-player.is-spotify .mini-btn--play { background: linear-gradient(135deg, #1ed760, #159943); color: #05180c; border-color: #b9f6ca; }
+
+        .audio-toast {
+            position: fixed;
+            top: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(-16px);
+            z-index: 70;
+            background: rgba(10, 20, 24, 0.82);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 224, 102, 0.4);
+            color: #fff3d6;
+            padding: 0.55rem 1.2rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            white-space: nowrap;
+            max-width: 92vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .audio-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .yt-hidden-player {
+            position: fixed;
+            width: 1px;
+            height: 1px;
+            opacity: 0.001;
+            pointer-events: none;
+            left: -9999px;
+            top: -9999px;
+        }
+
+        .yt-mobile-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.55rem 0.7rem;
+            border-radius: 0.85rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 224, 102, 0.28);
+            font-size: 0.74rem;
+        }
+        .yt-mobile-bar a {
+            color: #ffe066;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 640px) {
+            .welcome-card { padding: 2.1rem 1.4rem; border-radius: 1.5rem; gap: 1.25rem; }
+            .flowers { width: 92vmin; height: 88vmin; }
+            .ui-controls {
+                bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+                right: 0.65rem;
+                left: 0.65rem;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.42rem;
+            }
+            .btn-glass { padding: 0.52rem 0.82rem; font-size: 0.76rem; min-height: 38px; }
+            .gallery-panel, .local-panel, .spotify-panel {
+                bottom: calc(5.8rem + env(safe-area-inset-bottom, 0px));
+                right: 0.65rem;
+                left: 0.65rem;
+                width: auto;
+                max-height: 62dvh;
+            }
+            .mini-player {
+                top: calc(0.7rem + env(safe-area-inset-top, 0px));
+                left: 0.7rem;
+            }
+            .mini-player__cover { width: 36px; height: 36px; }
+            .mini-player__title, .mini-player__source { max-width: 82px; }
+            .mini-btn { width: 27px; height: 27px; }
+            .mini-btn--play { width: 30px; height: 30px; }
+            .yt-mobile-bar { display: flex; }
+        }
+    </style>
+</head>
+<body>
+    <audio id="bgMusic" loop preload="auto" playsinline>
+        <source src="./video_1.mp4" type="video/mp4">
+        <source src="./musica.mp3" type="audio/mpeg">
+    </audio>
+    <iframe
+        id="ytMusicFrame"
+        class="yt-hidden-player"
+        title="YouTube Default Music"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        playsinline
+        src=""
+    ></iframe>
+    <input type="file" id="audioFileInput" accept="video/*,audio/*" hidden>
+    <input type="file" id="folderInput" webkitdirectory directory multiple accept="video/*,audio/*" hidden>
+    <input type="file" id="imageFileInput" accept="image/*" multiple hidden>
+
+    <div class="audio-toast" id="audioToast" role="status" aria-live="polite"></div>
+
+    <aside class="mini-player" id="miniPlayer" aria-label="Mini reproductor">
+        <div class="mini-player__cover" id="miniCover" aria-hidden="true">🌷</div>
+        <div class="mini-player__meta">
+            <span class="mini-player__title" id="miniTitle">Tulipanes Nocturnos</span>
+            <span class="mini-player__source" id="miniSource">Local</span>
+        </div>
+        <div class="mini-player__controls">
+            <button type="button" class="mini-btn" id="miniPrevBtn" title="Anterior" aria-label="Pista anterior">⏮</button>
+            <button type="button" class="mini-btn mini-btn--play" id="miniPlayBtn" title="Pausar o reproducir" aria-label="Pausar o reproducir">⏸</button>
+            <button type="button" class="mini-btn" id="miniNextBtn" title="Siguiente" aria-label="Siguiente pista">⏭</button>
+        </div>
+    </aside>
+
+    <div class="night-backdrop"></div>
+    <div class="stars-layer" id="starsLayer"></div>
+
+    <section id="welcomeScreen" aria-label="Bienvenida">
+        <div class="welcome-card">
+            <p class="romantic-phrase">"Por un beso de tu boca de lo que nunca me han dao, pide lo que tu quiera mami, toy enamorao."</p>
+            <div class="welcome-header">
+                <h1 class="welcome-title">KLK <span class="name">Mami</span></h1>
+                <p class="welcome-subtitle">Eto e pa ti</p>
+            </div>
+            <div class="tulip-emoji" aria-hidden="true">🌷</div>
+            <button type="button" class="cta-btn" onclick="showFlowers()">Mira que jevi</button>
+        </div>
+    </section>
+
+    <main id="flowersScreen" class="not-started" aria-label="Jardín de tulipanes nocturnos">
+        <div class="ambient-aura"></div>
+        <div class="custom-image-stage" id="customImageStage" aria-label="Imagen seleccionada">
+            <img class="custom-image-stage__img" id="customImageStageImg" alt="Imagen seleccionada" />
+        </div>
+        <div class="flowers-stage" id="flowersStage">
+            <div class="flowers" id="flowersRoot">
+                <div class="sparkles-container" id="sparklesContainer"></div>
+
+                <div class="tulip tulip--left" title="Haz clic para mecer">
+                    <div class="tulip__head">
+                        <div class="tulip__petal-back tulip__petal-back--left"></div>
+                        <div class="tulip__petal-back tulip__petal-back--right"></div>
+                        <div class="tulip__stamens"><span class="stamen"></span><span class="stamen"></span><span class="stamen"></span></div>
+                        <div class="tulip__petal-center"></div>
+                        <div class="tulip__petal-side tulip__petal-side--left"></div>
+                        <div class="tulip__petal-side tulip__petal-side--right"></div>
+                    </div>
+                    <div class="tulip__stem"></div>
+                </div>
+
+                <div class="tulip tulip--center" title="Haz clic para mecer">
+                    <div class="tulip__head">
+                        <div class="tulip__petal-back tulip__petal-back--left"></div>
+                        <div class="tulip__petal-back tulip__petal-back--right"></div>
+                        <div class="tulip__stamens"><span class="stamen"></span><span class="stamen"></span><span class="stamen"></span></div>
+                        <div class="tulip__petal-center"></div>
+                        <div class="tulip__petal-side tulip__petal-side--left"></div>
+                        <div class="tulip__petal-side tulip__petal-side--right"></div>
+                    </div>
+                    <div class="tulip__stem"></div>
+                </div>
+
+                <div class="tulip tulip--right" title="Haz clic para mecer">
+                    <div class="tulip__head">
+                        <div class="tulip__petal-back tulip__petal-back--left"></div>
+                        <div class="tulip__petal-back tulip__petal-back--right"></div>
+                        <div class="tulip__stamens"><span class="stamen"></span><span class="stamen"></span><span class="stamen"></span></div>
+                        <div class="tulip__petal-center"></div>
+                        <div class="tulip__petal-side tulip__petal-side--left"></div>
+                        <div class="tulip__petal-side tulip__petal-side--right"></div>
+                    </div>
+                    <div class="tulip__stem"></div>
+                </div>
+
+                <div class="tulip-leaf tulip-leaf--1"><div class="tulip-leaf__blade"></div></div>
+                <div class="tulip-leaf tulip-leaf--mirror tulip-leaf--2"><div class="tulip-leaf__blade"></div></div>
+                <div class="tulip-leaf tulip-leaf--mirror tulip-leaf--3"><div class="tulip-leaf__blade"></div></div>
+                <div class="tulip-leaf tulip-leaf--4"><div class="tulip-leaf__blade"></div></div>
+
+                <div class="fern-cluster fern-cluster--left"><div class="fern-stem"><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div></div></div>
+                <div class="fern-cluster fern-cluster--right"><div class="fern-stem"><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div></div></div>
+                <div class="fern-cluster fern-cluster--front"><div class="fern-stem"><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div><div class="fern-leaflet"></div></div></div>
+
+                <div class="grass-tuft grass-tuft--left-tall">
+                    <div class="blade" style="--bw: 0.95vmin; --bh: 46vmin; --br: 4deg; --bd: 0.4s; --bs: 4.5s;"></div>
+                    <div class="blade" style="--bw: 1.05vmin; --bh: 36vmin; --br: -8deg; --bd: 0.6s; --bs: 3.9s;"></div>
+                    <div class="blade" style="--bw: 0.85vmin; --bh: 26vmin; --br: -17deg; --bd: 0.8s; --bs: 4.2s;"></div>
+                    <div class="blade" style="--bw: 0.75vmin; --bh: 16vmin; --br: -24deg; --bd: 1.0s; --bs: 3.5s;"></div>
+                    <div class="blade blade--right-curve" style="--bw: 0.9vmin; --bh: 32vmin; --br: 13deg; --bd: 0.7s; --bs: 4.8s;"></div>
+                </div>
+                <div class="grass-tuft grass-tuft--right-tall">
+                    <div class="blade blade--right-curve" style="--bw: 0.9vmin; --bh: 30vmin; --br: 9deg; --bd: 0.6s; --bs: 4.3s;"></div>
+                    <div class="blade" style="--bw: 0.8vmin; --bh: 24vmin; --br: -6deg; --bd: 0.8s; --bs: 3.8s;"></div>
+                    <div class="blade blade--right-curve" style="--bw: 0.85vmin; --bh: 19vmin; --br: 20deg; --bd: 1.0s; --bs: 4.6s;"></div>
+                    <div class="blade" style="--bw: 0.7vmin; --bh: 14vmin; --br: -18deg; --bd: 1.1s; --bs: 3.6s;"></div>
+                </div>
+                <div class="grass-tuft grass-tuft--center-tall">
+                    <div class="blade blade--right-curve" style="--bw: 0.95vmin; --bh: 31vmin; --br: 22deg; --bd: 1.2s; --bs: 4.4s;"></div>
+                    <div class="blade blade--right-curve" style="--bw: 0.8vmin; --bh: 26vmin; --br: 34deg; --bd: 1.4s; --bs: 4.9s;"></div>
+                    <div class="blade" style="--bw: 0.85vmin; --bh: 25vmin; --br: -24deg; --bd: 1.3s; --bs: 4.1s;"></div>
+                    <div class="blade" style="--bw: 0.75vmin; --bh: 15vmin; --br: -3deg; --bd: 1.5s; --bs: 3.7s;"></div>
+                </div>
+                <div class="grass-tuft grass-tuft--base" style="left: 25%;"><div class="blade" style="--bw: 0.65vmin; --bh: 7.5vmin; --br: -16deg; --bd: 1.6s;"></div><div class="blade blade--right-curve" style="--bw: 0.65vmin; --bh: 6.5vmin; --br: 18deg; --bd: 1.7s;"></div></div>
+                <div class="grass-tuft grass-tuft--base" style="left: 36%;"><div class="blade" style="--bw: 0.7vmin; --bh: 8vmin; --br: -14deg; --bd: 1.8s;"></div><div class="blade blade--right-curve" style="--bw: 0.75vmin; --bh: 10vmin; --br: 10deg; --bd: 1.7s;"></div></div>
+                <div class="grass-tuft grass-tuft--base" style="left: 63%;"><div class="blade" style="--bw: 0.7vmin; --bh: 8.5vmin; --br: -10deg; --bd: 1.8s;"></div><div class="blade blade--right-curve" style="--bw: 0.65vmin; --bh: 6.8vmin; --br: 20deg; --bd: 1.9s;"></div></div>
+            </div>
+        </div>
+
+        <div class="bottom-vignette"></div>
+
+        <aside class="gallery-panel" id="galleryPanel" aria-label="Galería e intercambio de imágenes">
+            <div class="gallery-panel__header">
+                <div class="gallery-panel__title"><span>🖼️</span><span>Imágenes</span></div>
+                <button type="button" class="spotify-close" id="closeGalleryBtn" aria-label="Cerrar panel de imágenes">✕</button>
+            </div>
+            <div class="local-actions">
+                <button type="button" class="local-btn-primary" id="addImageBtn">➕ Añadir imagen</button>
+                <button type="button" class="spotify-clear-btn" id="swapImageBtn">⇄ Intercambiar</button>
+            </div>
+            <p class="local-item__path" id="galleryHint">Si abres el HTML solo, usa <strong>➕ Añadir imagen</strong> para cargar tu archivo JPG de Bellingham.</p>
+            <div class="gallery-grid" id="galleryGrid"></div>
+        </aside>
+
+        <aside class="local-panel" id="localPanel" aria-label="Música local e historial">
+            <div class="local-panel__header">
+                <div class="local-panel__title"><span>🎵</span><span>Música local</span></div>
+                <button type="button" class="spotify-close" id="closeLocalBtn" aria-label="Cerrar panel de música local">✕</button>
+            </div>
+            <div class="yt-mobile-bar" id="ytMobileBar">
+                <span>▶️ Predeterminada: RLNDT - Bad Bunny</span>
+                <a href="https://www.youtube.com/watch?v=q26TM_Gp5Rs" target="_blank" rel="noopener noreferrer">Abrir YT</a>
+            </div>
+            <div class="local-tabs" role="tablist">
+                <button type="button" class="local-tab is-active" id="localTabFiles" role="tab" aria-selected="true">📂 Archivos</button>
+                <button type="button" class="local-tab" id="localTabFolder" role="tab" aria-selected="false">📁 Carpeta</button>
+            </div>
+            <div class="local-search-row">
+                <input type="search" class="local-search-input" id="localSearchInput" placeholder="Buscar canción, carpeta o ruta..." autocomplete="off" />
+                <button type="button" class="spotify-clear-btn" id="clearLocalSearchBtn" title="Borrar búsqueda">✕</button>
+            </div>
+            <div id="localFilesView">
+                <div class="local-actions">
+                    <button type="button" class="local-btn-primary" id="pickLocalFileBtn">📂 Elegir archivo</button>
+                    <button type="button" class="spotify-clear-btn" id="clearLocalHistoryBtn">Limpiar</button>
+                </div>
+                <div class="spotify-history-head" style="margin-top: 0.55rem;"><span>🕒 Historial y carpeta de origen</span></div>
+                <div class="local-history-list" id="localHistoryList" style="margin-top: 0.35rem;"></div>
+            </div>
+            <div id="localFolderView" style="display: none;">
+                <div class="local-actions">
+                    <button type="button" class="local-btn-primary" id="pickFolderBtn">📁 Seleccionar carpeta</button>
+                    <button type="button" class="spotify-clear-btn" id="playAllFolderBtn">▶ Reproducir todo</button>
+                </div>
+                <div class="spotify-history-head" style="margin-top: 0.55rem;"><span id="folderQueueTitle">Canciones de la carpeta (0)</span></div>
+                <div class="local-history-list" id="folderTracksList" style="margin-top: 0.35rem;"></div>
+                <div class="spotify-history-head" style="margin-top: 0.65rem;">
+                    <span>🕒 Carpetas recientes</span>
+                    <button type="button" class="spotify-clear-btn" id="clearFolderHistoryBtn">Limpiar</button>
+                </div>
+                <div class="local-history-list" id="folderHistoryList" style="margin-top: 0.35rem;"></div>
+            </div>
+        </aside>
+
+        <aside class="spotify-panel" id="spotifyPanel" aria-label="Reproductor de Spotify">
+            <div class="spotify-panel__header">
+                <div class="spotify-panel__title"><span>🎧</span><span>Spotify Embed</span></div>
+                <button type="button" class="spotify-close" id="closeSpotifyBtn" aria-label="Cerrar panel de Spotify">✕</button>
+            </div>
+            <div class="spotify-tabs" role="tablist">
+                <button type="button" class="spotify-tab is-active" id="spotifyTabPlayer" role="tab" aria-selected="true">▶ Reproductor</button>
+                <button type="button" class="spotify-tab" id="spotifyTabHistory" role="tab" aria-selected="false">🕒 Historial</button>
+            </div>
+            <div id="spotifyPlayerView">
+                <form class="spotify-form" id="spotifyForm">
+                    <div class="spotify-form__row">
+                        <select class="spotify-select" id="spotifyTypeSelect" aria-label="Tipo de contenido de Spotify">
+                            <option value="playlist">Playlist</option>
+                            <option value="track">Track</option>
+                            <option value="album">Álbum</option>
+                        </select>
+                        <input type="text" class="spotify-input" id="spotifyInput" placeholder="Pega link, URI o ID de Spotify..." autocomplete="off" />
+                        <button type="submit" class="spotify-submit">Cargar</button>
+                    </div>
+                </form>
+                <div class="spotify-embed-wrap" id="spotifyEmbedWrap">
+                    <iframe id="spotifyIframe" title="Spotify Embed Player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                </div>
+            </div>
+            <div id="spotifyHistoryView" style="display: none;">
+                <div class="spotify-history-head">
+                    <span id="spotifyHistoryCount">Playlists y tracks recientes</span>
+                    <button type="button" class="spotify-clear-btn" id="clearSpotifyHistoryBtn">Limpiar</button>
+                </div>
+                <div class="spotify-filters" id="spotifyFilters" role="group" aria-label="Filtrar historial de Spotify">
+                    <button type="button" class="spotify-filter-btn is-active" data-filter="all">Todos</button>
+                    <button type="button" class="spotify-filter-btn" data-filter="playlist">Playlists</button>
+                    <button type="button" class="spotify-filter-btn" data-filter="track">Tracks</button>
+                    <button type="button" class="spotify-filter-btn" data-filter="album">Álbumes</button>
+                </div>
+                <div class="spotify-history-list" id="spotifyHistoryList"></div>
+            </div>
+        </aside>
+
+        <div class="ui-controls">
+            <button class="btn-glass" id="backBtn" type="button" aria-label="Volver al inicio">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Volver</span>
+            </button>
+            <button class="btn-glass" id="toggleMusicBtn" type="button" aria-label="Pausar o reanudar música">
+                <span id="musicIcon">🔊</span>
+                <span id="musicLabel">Música</span>
+            </button>
+            <button class="btn-glass btn-spotify" id="spotifyBtn" type="button" aria-label="Abrir Spotify">
+                <span>🎧</span>
+                <span>Spotify</span>
+            </button>
+            <button class="btn-glass" id="loadAudioBtn" type="button" aria-label="Música local">
+                <span>🎵</span>
+                <span>Musica local</span>
+            </button>
+            <button class="btn-glass" id="galleryBtn" type="button" aria-label="Abrir galería de imágenes">
+                <span>🖼️</span>
+                <span>Imágenes</span>
+            </button>
+            <button class="btn-glass" id="replayBtn" type="button" aria-label="Florecer de nuevo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>Florecer de nuevo</span>
+            </button>
+        </div>
+    </main>
+
+    <script>
+        let hasBloomedOnce = false;
+        let isMusicEnabled = true;
+        let usingSynthFallback = false;
+        let fadeInterval = null;
+        let customObjectUrl = null;
+        let folderQueue = [];
+        let folderQueueIndex = -1;
+        let activeMediaSource = 'local';
+        let currentLocalTitle = 'Tulipanes Nocturnos';
+        let localSearchQuery = '';
+        const sessionFolderCache = new Map();
+
+        const LOCAL_HISTORY_KEY = 'tulipanes_local_music_history_v1';
+        const LOCAL_FOLDERS_KEY = 'tulipanes_local_folders_history_v1';
+        const YOUTUBE_DEFAULT_URL = 'https://www.youtube.com/watch?v=q26TM_Gp5Rs';
+        const YOUTUBE_DEFAULT_ID = 'q26TM_Gp5Rs';
+        const SPOTIFY_DEFAULT_TYPE = 'playlist';
+        const SPOTIFY_DEFAULT_ID = '37i9dQZF1DXcBWIGoYBM5M';
+        const SPOTIFY_HISTORY_KEY = 'tulipanes_spotify_history_v1';
+        const SPOTIFY_STATE_KEY = 'tulipanes_spotify_state_v1';
+
+        let audioCtx = null;
+        let synthGain = null;
+        let synthTimer = null;
+        let synthStep = 0;
+        let usingYouTubeDefault = true;
+
+        function getYouTubeEmbedUrl(videoId, autoplay = true) {
+            const params = new URLSearchParams({
+                autoplay: autoplay ? '1' : '0',
+                loop: '1',
+                playlist: videoId,
+                controls: '0',
+                rel: '0',
+                enablejsapi: '1'
+            });
+            return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+        }
+
+        function sendYouTubeCommand(func) {
+            const frame = document.getElementById('ytMusicFrame');
+            if (!frame || !frame.contentWindow) return;
+            try {
+                frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+            } catch (_) {}
+        }
+
+        function showAudioToast(message) {
+            const toast = document.getElementById('audioToast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(() => toast.classList.remove('show'), 3400);
+        }
+
+        function syncMiniPlayerUI() {
+            const miniPlayer = document.getElementById('miniPlayer');
+            const miniCover = document.getElementById('miniCover');
+            const miniTitle = document.getElementById('miniTitle');
+            const miniSource = document.getElementById('miniSource');
+            const miniPlayBtn = document.getElementById('miniPlayBtn');
+            const flowersScreen = document.getElementById('flowersScreen');
+            if (!miniPlayer || !miniCover || !miniTitle || !miniSource || !miniPlayBtn) return;
+
+            const isFlowersVisible = flowersScreen && flowersScreen.style.display !== 'none' && flowersScreen.classList.contains('is-active');
+            miniPlayer.classList.toggle('is-visible', Boolean(isFlowersVisible));
+            miniPlayer.classList.toggle('is-spotify', activeMediaSource === 'spotify');
+
+            if (activeMediaSource === 'spotify') {
+                let state = null;
+                let history = [];
+                try { state = JSON.parse(localStorage.getItem(SPOTIFY_STATE_KEY) || 'null'); } catch (_) {}
+                try { history = JSON.parse(localStorage.getItem(SPOTIFY_HISTORY_KEY) || '[]'); } catch (_) {}
+                const activeItem = state && state.id ? history.find((x) => x.type === state.type && x.id === state.id) : history[0];
+                miniTitle.textContent = (activeItem && activeItem.label) || (state && `${state.type} • ${state.id}`) || 'Spotify';
+                miniSource.textContent = 'Spotify';
+                miniCover.textContent = '🎧';
+                miniCover.classList.remove('is-spinning');
+                miniPlayBtn.textContent = '▶';
+            } else {
+                miniTitle.textContent = currentLocalTitle || 'RLNDT - Bad Bunny';
+                miniSource.textContent = folderQueue.length > 1
+                    ? `Carpeta (${folderQueueIndex + 1}/${folderQueue.length})`
+                    : (usingYouTubeDefault ? 'YouTube predeterminado' : 'Música local');
+                miniCover.textContent = usingYouTubeDefault ? '▶️' : '🌷';
+                miniCover.classList.toggle('is-spinning', Boolean(isMusicEnabled));
+                miniPlayBtn.textContent = isMusicEnabled ? '⏸' : '▶';
+            }
+        }
+
+        function updateMusicButtonUI(playing) {
+            const btn = document.getElementById('toggleMusicBtn');
+            const icon = document.getElementById('musicIcon');
+            const label = document.getElementById('musicLabel');
+            if (!btn || !icon || !label) return;
+            btn.classList.toggle('is-playing', playing);
+            icon.textContent = playing ? '🔊' : '🔇';
+            label.textContent = playing ? 'Música' : 'Silenciado';
+            syncMiniPlayerUI();
+        }
+
+        function startSynthFallback() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) {
+                    audioCtx = new AudioContextClass();
+                    synthGain = audioCtx.createGain();
+                    synthGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                    synthGain.connect(audioCtx.destination);
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                usingSynthFallback = true;
+                synthGain.gain.setTargetAtTime(0.18, audioCtx.currentTime, 0.35);
+                if (synthTimer) return;
+
+                const progression = [
+                    { bass: 130.81, notes: [523.25, 659.25, 783.99, 659.25] },
+                    { bass: 196.00, notes: [493.88, 587.33, 783.99, 587.33] },
+                    { bass: 220.00, notes: [440.00, 523.25, 659.25, 523.25] },
+                    { bass: 174.61, notes: [440.00, 523.25, 698.46, 587.33] }
+                ];
+
+                const playStep = () => {
+                    if (!isMusicEnabled || !usingSynthFallback || !audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const bar = progression[Math.floor(synthStep / 4) % progression.length];
+                    const beatInBar = synthStep % 4;
+                    const osc = audioCtx.createOscillator();
+                    const noteGain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(bar.notes[beatInBar], now);
+                    noteGain.gain.setValueAtTime(0.0001, now);
+                    noteGain.gain.exponentialRampToValueAtTime(0.28, now + 0.04);
+                    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+                    osc.connect(noteGain);
+                    noteGain.connect(synthGain);
+                    osc.start(now);
+                    osc.stop(now + 0.44);
+                    synthStep++;
+                };
+
+                playStep();
+                synthTimer = setInterval(playStep, 360);
+                updateMusicButtonUI(true);
+            } catch (err) {
+                console.warn('Respaldo Web Audio no disponible:', err);
+            }
+        }
+
+        function stopSynthFallback(smooth = true) {
+            if (audioCtx && synthGain) {
+                synthGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, smooth ? 0.25 : 0.01);
+            }
+            if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+        }
+
+        function fadeInHtmlAudio(audioEl, targetVolume = 0.85) {
+            clearInterval(fadeInterval);
+            audioEl.volume = 0.02;
+            fadeInterval = setInterval(() => {
+                if (audioEl.paused) return clearInterval(fadeInterval);
+                audioEl.volume = Math.min(targetVolume, audioEl.volume + 0.05);
+                if (audioEl.volume >= targetVolume) clearInterval(fadeInterval);
+            }, 90);
+        }
+
+        function fadeOutAndPauseMusic() {
+            const bgMusic = document.getElementById('bgMusic');
+            clearInterval(fadeInterval);
+            if (usingYouTubeDefault) {
+                sendYouTubeCommand('pauseVideo');
+                updateMusicButtonUI(false);
+                return;
+            }
+            if (usingSynthFallback) { stopSynthFallback(true); updateMusicButtonUI(false); return; }
+            if (!bgMusic || bgMusic.paused) { updateMusicButtonUI(false); return; }
+            fadeInterval = setInterval(() => {
+                if (bgMusic.volume > 0.06) bgMusic.volume = Math.max(0, bgMusic.volume - 0.07);
+                else { bgMusic.volume = 0; bgMusic.pause(); clearInterval(fadeInterval); updateMusicButtonUI(false); }
+            }, 65);
+        }
+
+        function startBackgroundMusic() {
+            const bgMusic = document.getElementById('bgMusic');
+            const ytFrame = document.getElementById('ytMusicFrame');
+            const isMobile = window.matchMedia('(max-width: 640px)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            isMusicEnabled = true;
+            activeMediaSource = 'local';
+            currentLocalTitle = 'RLNDT - Bad Bunny';
+
+            if (usingYouTubeDefault && ytFrame) {
+                stopSynthFallback(false);
+                usingSynthFallback = false;
+                if (bgMusic) bgMusic.pause();
+                const expectedSrc = getYouTubeEmbedUrl(YOUTUBE_DEFAULT_ID, true);
+                if (ytFrame.src !== expectedSrc) {
+                    ytFrame.src = expectedSrc;
+                } else {
+                    sendYouTubeCommand('playVideo');
+                }
+                updateMusicButtonUI(true);
+                if (isMobile) {
+                    showAudioToast('Si el teléfono bloquea YouTube, toca "Musica local" o "Abrir YT"');
+                }
+                return;
+            }
+
+            if (!bgMusic || bgMusic.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+                startSynthFallback();
+                return;
+            }
+            bgMusic.play().then(() => {
+                usingSynthFallback = false;
+                stopSynthFallback(false);
+                fadeInHtmlAudio(bgMusic, 0.85);
+                updateMusicButtonUI(true);
+            }).catch(() => {
+                startSynthFallback();
+                showAudioToast('Melodía nocturna activa • Usa "Musica local" o "Spotify"');
+            });
+        }
+
+        function toggleBackgroundMusic() {
+            const bgMusic = document.getElementById('bgMusic');
+            const ytFrame = document.getElementById('ytMusicFrame');
+            if (isMusicEnabled) {
+                isMusicEnabled = false;
+                fadeOutAndPauseMusic();
+            } else {
+                isMusicEnabled = true;
+                activeMediaSource = 'local';
+                if (usingYouTubeDefault && ytFrame) {
+                    if (!ytFrame.src) ytFrame.src = getYouTubeEmbedUrl(YOUTUBE_DEFAULT_ID, true);
+                    else sendYouTubeCommand('playVideo');
+                    updateMusicButtonUI(true);
+                } else if (usingSynthFallback) {
+                    startSynthFallback();
+                } else if (bgMusic) {
+                    bgMusic.play().then(() => { fadeInHtmlAudio(bgMusic, 0.85); updateMusicButtonUI(true); }).catch(startSynthFallback);
+                }
+            }
+        }
+
+        function populateSparkles(container, count = 28) {
+            if (!container) return;
+            container.innerHTML = '';
+            const colors = ['#ffe066', '#ffd166', '#ff8fab', '#ffb3c6', '#fff3b0'];
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < count; i++) {
+                const s = document.createElement('div');
+                s.className = 'sparkle';
+                s.style.setProperty('--color', colors[Math.floor(Math.random() * colors.length)]);
+                s.style.setProperty('--size', `${(Math.random() * 0.45 + 0.35).toFixed(2)}vmin`);
+                s.style.left = `${(Math.random() * 76 + 12).toFixed(1)}%`;
+                s.style.top = `${(Math.random() * 68 + 18).toFixed(1)}%`;
+                s.style.setProperty('--dur', `${(Math.random() * 3 + 3.5).toFixed(2)}s`);
+                s.style.setProperty('--delay', `${(Math.random() * 3.5 + 1.2).toFixed(2)}s`);
+                s.style.setProperty('--dx1', `${(Math.random() * 4 - 2).toFixed(1)}vmin`);
+                s.style.setProperty('--dx2', `${(Math.random() * 6 - 3).toFixed(1)}vmin`);
+                s.style.setProperty('--dx3', `${(Math.random() * 4 - 2).toFixed(1)}vmin`);
+                fragment.appendChild(s);
+            }
+            container.appendChild(fragment);
+        }
+
+        function restartFlowersAnimation() {
+            const flowersScreen = document.getElementById('flowersScreen');
+            const currentRoot = document.getElementById('flowersRoot');
+            if (!flowersScreen || !currentRoot) return;
+            flowersScreen.classList.add('not-started');
+            const clone = currentRoot.cloneNode(true);
+            currentRoot.parentNode.replaceChild(clone, currentRoot);
+            populateSparkles(clone.querySelector('#sparklesContainer'), 28);
+            requestAnimationFrame(() => setTimeout(() => flowersScreen.classList.remove('not-started'), 40));
+        }
+
+        window.showFlowers = function () {
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            const flowersScreen = document.getElementById('flowersScreen');
+            startBackgroundMusic();
+            welcomeScreen.classList.add('fade-out');
+            flowersScreen.style.display = 'flex';
+            void flowersScreen.offsetWidth;
+            flowersScreen.classList.add('is-active');
+            if (!hasBloomedOnce) { flowersScreen.classList.remove('not-started'); hasBloomedOnce = true; }
+            else restartFlowersAnimation();
+            setTimeout(() => { welcomeScreen.style.display = 'none'; syncMiniPlayerUI(); }, 800);
+        };
+
+        function returnToWelcome() {
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            const flowersScreen = document.getElementById('flowersScreen');
+            fadeOutAndPauseMusic();
+            flowersScreen.classList.remove('is-active');
+            setTimeout(() => {
+                flowersScreen.style.display = 'none';
+                flowersScreen.classList.add('not-started');
+                syncMiniPlayerUI();
+                welcomeScreen.style.display = 'flex';
+                void welcomeScreen.offsetWidth;
+                welcomeScreen.classList.remove('fade-out');
+            }, 700);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const starsLayer = document.getElementById('starsLayer');
+            const sparklesContainer = document.getElementById('sparklesContainer');
+            const flowersStage = document.getElementById('flowersStage');
+            const replayBtn = document.getElementById('replayBtn');
+            const backBtn = document.getElementById('backBtn');
+            const toggleMusicBtn = document.getElementById('toggleMusicBtn');
+            const loadAudioBtn = document.getElementById('loadAudioBtn');
+            const audioFileInput = document.getElementById('audioFileInput');
+            const bgMusic = document.getElementById('bgMusic');
+            const folderInput = document.getElementById('folderInput');
+            const localPanel = document.getElementById('localPanel');
+            const closeLocalBtn = document.getElementById('closeLocalBtn');
+            const localTabFiles = document.getElementById('localTabFiles');
+            const localTabFolder = document.getElementById('localTabFolder');
+            const localFilesView = document.getElementById('localFilesView');
+            const localFolderView = document.getElementById('localFolderView');
+            const pickLocalFileBtn = document.getElementById('pickLocalFileBtn');
+            const clearLocalHistoryBtn = document.getElementById('clearLocalHistoryBtn');
+            const pickFolderBtn = document.getElementById('pickFolderBtn');
+            const playAllFolderBtn = document.getElementById('playAllFolderBtn');
+            const clearFolderHistoryBtn = document.getElementById('clearFolderHistoryBtn');
+            const folderQueueTitle = document.getElementById('folderQueueTitle');
+            const folderTracksList = document.getElementById('folderTracksList');
+            const folderHistoryList = document.getElementById('folderHistoryList');
+            const localHistoryList = document.getElementById('localHistoryList');
+            const localSearchInput = document.getElementById('localSearchInput');
+            const clearLocalSearchBtn = document.getElementById('clearLocalSearchBtn');
+            const galleryBtn = document.getElementById('galleryBtn');
+            const galleryPanel = document.getElementById('galleryPanel');
+            const closeGalleryBtn = document.getElementById('closeGalleryBtn');
+            const addImageBtn = document.getElementById('addImageBtn');
+            const swapImageBtn = document.getElementById('swapImageBtn');
+            const imageFileInput = document.getElementById('imageFileInput');
+            const galleryGrid = document.getElementById('galleryGrid');
+            const customImageStage = document.getElementById('customImageStage');
+            const customImageStageImg = document.getElementById('customImageStageImg');
+
+            const CUSTOM_IMAGES_KEY = 'tulipanes_custom_images_v1';
+            const BELLINGHAM_CANDIDATES = [
+                './Bellingham wallpaper 4K_6.jpg',
+                './Bellingham wallpaper 4K_5.jpg',
+                './Bellingham wallpaper 4K_4.jpg',
+                './Bellingham wallpaper 4K_3.jpg',
+                './Bellingham wallpaper 4K.jpg',
+                './bellingham-wallpaper.svg'
+            ];
+            let activeImageId = 'tulips';
+            let bellinghamLoadFailed = false;
+            let bellinghamCandidateIndex = 0;
+
+            function readCustomImages() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(CUSTOM_IMAGES_KEY) || '[]');
+                    return Array.isArray(saved) ? saved : [];
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            function writeCustomImages(list) {
+                try { localStorage.setItem(CUSTOM_IMAGES_KEY, JSON.stringify(list)); } catch (_) {}
+            }
+
+            function getAllGalleryItems() {
+                return [
+                    { id: 'tulips', label: 'Tulipanes Nocturnos', kind: 'tulips' },
+                    { id: 'bellingham', label: 'Bellingham 4K', kind: 'image', src: BELLINGHAM_CANDIDATES[bellinghamCandidateIndex] },
+                    ...readCustomImages()
+                ];
+            }
+
+            function applyActiveImage(id) {
+                const items = getAllGalleryItems();
+                const target = items.find((item) => item.id === id) || items[0];
+                activeImageId = target ? target.id : 'tulips';
+
+                if (!target || target.kind === 'tulips') {
+                    customImageStage.classList.remove('is-active');
+                    customImageStageImg.removeAttribute('src');
+                    flowersStage.style.display = 'flex';
+                } else {
+                    flowersStage.style.display = 'none';
+                    customImageStageImg.onerror = () => {
+                        if (target.id === 'bellingham') {
+                            if (bellinghamCandidateIndex + 1 < BELLINGHAM_CANDIDATES.length) {
+                                bellinghamCandidateIndex++;
+                                customImageStageImg.src = BELLINGHAM_CANDIDATES[bellinghamCandidateIndex];
+                                renderGalleryGrid();
+                                return;
+                            }
+                            bellinghamLoadFailed = true;
+                            renderGalleryGrid();
+                            showAudioToast('No se encontró el JPG local de Bellingham • Usa "➕ Añadir imagen"');
+                        }
+                    };
+                    customImageStageImg.onload = () => {
+                        if (target.id === 'bellingham') {
+                            bellinghamLoadFailed = false;
+                            renderGalleryGrid();
+                        }
+                    };
+                    customImageStageImg.src = target.src;
+                    customImageStageImg.alt = target.label;
+                    customImageStage.classList.add('is-active');
+                }
+                renderGalleryGrid();
+            }
+
+            function renderGalleryGrid() {
+                const items = getAllGalleryItems();
+                galleryGrid.innerHTML = '';
+                items.forEach((item) => {
+                    const card = document.createElement('div');
+                    card.className = `gallery-card${item.id === activeImageId ? ' is-active' : ''}`;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.style.cssText = 'background:transparent;border:none;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:0.35rem;width:100%;';
+
+                    const thumb = document.createElement('div');
+                    thumb.className = 'gallery-card__thumb';
+                    if (item.kind === 'tulips') {
+                        thumb.textContent = '🌷';
+                    } else if (item.id === 'bellingham' && bellinghamLoadFailed) {
+                        thumb.style.fontSize = '0.7rem';
+                        thumb.style.padding = '0.35rem';
+                        thumb.style.textAlign = 'center';
+                        thumb.textContent = 'Falta JPG local';
+                    } else {
+                        const img = document.createElement('img');
+                        img.src = item.src;
+                        img.alt = item.label;
+                        img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:0.55rem;';
+                        img.onerror = () => {
+                            if (item.id === 'bellingham') {
+                                if (bellinghamCandidateIndex + 1 < BELLINGHAM_CANDIDATES.length) {
+                                    bellinghamCandidateIndex++;
+                                    img.src = BELLINGHAM_CANDIDATES[bellinghamCandidateIndex];
+                                    return;
+                                }
+                                bellinghamLoadFailed = true;
+                                thumb.style.fontSize = '0.7rem';
+                                thumb.style.padding = '0.35rem';
+                                thumb.style.textAlign = 'center';
+                                thumb.textContent = 'Falta JPG local';
+                            }
+                        };
+                        thumb.appendChild(img);
+                    }
+
+                    const label = document.createElement('span');
+                    label.className = 'gallery-card__label';
+                    label.textContent = item.label;
+
+                    btn.appendChild(thumb);
+                    btn.appendChild(label);
+                    btn.addEventListener('click', () => {
+                        applyActiveImage(item.id);
+                        showAudioToast(`Mostrando: ${item.label}`);
+                    });
+
+                    card.appendChild(btn);
+
+                    if (item.kind === 'custom') {
+                        const del = document.createElement('button');
+                        del.type = 'button';
+                        del.className = 'gallery-card__del';
+                        del.title = 'Eliminar imagen';
+                        del.textContent = '✕';
+                        del.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const next = readCustomImages().filter((x) => x.id !== item.id);
+                            writeCustomImages(next);
+                            if (activeImageId === item.id) applyActiveImage('tulips');
+                            else renderGalleryGrid();
+                        });
+                        card.appendChild(del);
+                    }
+
+                    galleryGrid.appendChild(card);
+                });
+            }
+
+            galleryBtn.addEventListener('click', () => {
+                const willOpen = !galleryPanel.classList.contains('is-open');
+                galleryPanel.classList.toggle('is-open', willOpen);
+                if (willOpen) {
+                    localPanel.classList.remove('is-open');
+                    spotifyPanel.classList.remove('is-open');
+                    spotifyBtn.classList.remove('is-open');
+                    renderGalleryGrid();
+                }
+            });
+            closeGalleryBtn.addEventListener('click', () => galleryPanel.classList.remove('is-open'));
+            addImageBtn.addEventListener('click', () => imageFileInput.click());
+            swapImageBtn.addEventListener('click', () => {
+                const items = getAllGalleryItems();
+                if (items.length < 2) return;
+                const idx = items.findIndex((x) => x.id === activeImageId);
+                const next = items[(idx + 1) % items.length];
+                applyActiveImage(next.id);
+                showAudioToast(`Intercambiado a: ${next.label}`);
+            });
+
+            imageFileInput.addEventListener('change', (e) => {
+                const files = Array.from(e.target.files || []).filter((f) => f && f.type && f.type.startsWith('image/'));
+                if (!files.length) return;
+                let lastId = null;
+                let pending = files.length;
+
+                files.forEach((file, i) => {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const id = `custom_${Date.now()}_${i}`;
+                        const current = readCustomImages();
+                        current.unshift({
+                            id,
+                            label: file.name.replace(/\.[^/.]+$/, '') || `Imagen ${i + 1}`,
+                            kind: 'custom',
+                            src: String(reader.result || '')
+                        });
+                        writeCustomImages(current.slice(0, 12));
+                        lastId = id;
+                        pending--;
+                        if (pending === 0 && lastId) {
+                            applyActiveImage(lastId);
+                            showAudioToast(`Añadida: ${file.name}`);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+                imageFileInput.value = '';
+            });
+
+            function switchLocalTab(tab) {
+                const isFolder = tab === 'folder';
+                localTabFiles.classList.toggle('is-active', !isFolder);
+                localTabFolder.classList.toggle('is-active', isFolder);
+                localFilesView.style.display = isFolder ? 'none' : 'block';
+                localFolderView.style.display = isFolder ? 'block' : 'none';
+            }
+
+            const readJson = (key, fallback) => {
+                try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fallback; } catch (_) { return fallback; }
+            };
+            const writeJson = (key, value) => {
+                try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+            };
+
+            const isMediaFile = (file) => file && ((file.type && (file.type.startsWith('audio/') || file.type.startsWith('video/'))) || /\.(mp3|mp4|m4a|wav|ogg|flac|aac|webm|opus)$/i.test(file.name || ''));
+
+            function playFileObject(file, notifyPrefix = 'Reproduciendo') {
+                if (!file) return;
+                if (customObjectUrl) URL.revokeObjectURL(customObjectUrl);
+                customObjectUrl = URL.createObjectURL(file);
+                usingYouTubeDefault = false;
+                const ytFrame = document.getElementById('ytMusicFrame');
+                if (ytFrame) ytFrame.src = '';
+                activeMediaSource = 'local';
+                currentLocalTitle = file.name.replace(/\.[^/.]+$/, '') || file.name;
+                stopSynthFallback(false);
+                usingSynthFallback = false;
+                isMusicEnabled = true;
+                bgMusic.loop = folderQueue.length <= 1;
+                bgMusic.src = customObjectUrl;
+                bgMusic.load();
+                bgMusic.play().then(() => { fadeInHtmlAudio(bgMusic, 0.9); updateMusicButtonUI(true); showAudioToast(`${notifyPrefix}: ${file.name}`); }).catch(() => showAudioToast('No se pudo reproducir ese archivo'));
+            }
+
+            function renderFolderQueue() {
+                const q = localSearchQuery.trim().toLowerCase();
+                const matches = folderQueue.map((file, index) => ({ file, index })).filter(({ file }) => !q || `${file.name} ${file.webkitRelativePath || ''}`.toLowerCase().includes(q));
+                folderQueueTitle.textContent = q ? `Canciones de la carpeta (${matches.length}/${folderQueue.length})` : `Canciones de la carpeta (${folderQueue.length})`;
+                if (!folderQueue.length) { folderTracksList.innerHTML = '<div class="local-item"><span class="local-item__path">Selecciona una carpeta para cargar sus canciones.</span></div>'; return; }
+                if (!matches.length) { folderTracksList.innerHTML = '<div class="local-item"><span class="local-item__path">Sin coincidencias en esta carpeta.</span></div>'; return; }
+                folderTracksList.innerHTML = '';
+                matches.forEach(({ file, index }) => {
+                    const row = document.createElement('div');
+                    row.className = `local-item${index === folderQueueIndex ? ' spotify-item is-active' : ''}`;
+                    const btn = document.createElement('button');
+                    btn.type = 'button'; btn.className = 'local-item__play';
+                    btn.innerHTML = `<span class="local-item__name">${index + 1}. ${file.name}</span><span class="local-item__path">📁 ${file.webkitRelativePath || file.name}</span>`;
+                    btn.addEventListener('click', () => { folderQueueIndex = index; renderFolderQueue(); playFileObject(file, 'Carpeta'); });
+                    row.appendChild(btn); folderTracksList.appendChild(row);
+                });
+            }
+
+            function renderFolderHistory() {
+                const q = localSearchQuery.trim().toLowerCase();
+                const items = readJson(LOCAL_FOLDERS_KEY, []).filter((e) => !q || String(e.name || '').toLowerCase().includes(q));
+                if (!items.length) { folderHistoryList.innerHTML = '<div class="local-item"><span class="local-item__path">Aún no hay carpetas recientes.</span></div>'; return; }
+                folderHistoryList.innerHTML = '';
+                items.forEach((entry) => {
+                    const row = document.createElement('div'); row.className = 'local-item';
+                    const cached = sessionFolderCache.get(entry.name);
+                    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'local-item__play';
+                    btn.innerHTML = `<span class="local-item__name">📁 ${entry.name}</span><span class="local-item__path">${cached && cached.length ? `${entry.count} pistas • lista en sesión` : `${entry.count} pistas • re-seleccionar tras recargar`}</span>`;
+                    btn.addEventListener('click', () => {
+                        if (cached && cached.length) { folderQueue = cached; folderQueueIndex = 0; renderFolderQueue(); playFileObject(folderQueue[0], entry.name); }
+                        else { showAudioToast(`Vuelve a elegir "${entry.name}" por seguridad del navegador`); folderInput.click(); }
+                    });
+                    const del = document.createElement('button'); del.type = 'button'; del.className = 'spotify-item__del'; del.textContent = '✕';
+                    del.addEventListener('click', () => { writeJson(LOCAL_FOLDERS_KEY, readJson(LOCAL_FOLDERS_KEY, []).filter((x) => x.name !== entry.name)); renderFolderHistory(); });
+                    row.appendChild(btn); row.appendChild(del); folderHistoryList.appendChild(row);
+                });
+            }
+
+            function renderLocalHistory() {
+                const q = localSearchQuery.trim().toLowerCase();
+                const items = readJson(LOCAL_HISTORY_KEY, []).filter((e) => !q || `${e.name || ''} ${e.path || ''}`.toLowerCase().includes(q));
+                if (!items.length) { localHistoryList.innerHTML = '<div class="local-item"><span class="local-item__path">Aún no has cargado canciones locales.</span></div>'; return; }
+                localHistoryList.innerHTML = '';
+                items.forEach((entry) => {
+                    const row = document.createElement('div'); row.className = 'local-item';
+                    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'local-item__play';
+                    btn.innerHTML = `<span class="local-item__name">${entry.name}</span><span class="local-item__path">📁 ${entry.path}</span>`;
+                    btn.addEventListener('click', () => { showAudioToast(`Ruta: ${entry.path} • Selecciona ${entry.name}`); audioFileInput.click(); });
+                    const del = document.createElement('button'); del.type = 'button'; del.className = 'spotify-item__del'; del.textContent = '✕';
+                    del.addEventListener('click', () => { writeJson(LOCAL_HISTORY_KEY, readJson(LOCAL_HISTORY_KEY, []).filter((x) => !(x.name === entry.name && x.path === entry.path))); renderLocalHistory(); });
+                    row.appendChild(btn); row.appendChild(del); localHistoryList.appendChild(row);
+                });
+            }
+
+            loadAudioBtn.addEventListener('click', () => {
+                const willOpen = !localPanel.classList.contains('is-open');
+                localPanel.classList.toggle('is-open', willOpen);
+                if (willOpen) {
+                    spotifyPanel.classList.remove('is-open');
+                    spotifyBtn.classList.remove('is-open');
+                    galleryPanel.classList.remove('is-open');
+                }
+            });
+            closeLocalBtn.addEventListener('click', () => localPanel.classList.remove('is-open'));
+            localTabFiles.addEventListener('click', () => switchLocalTab('files'));
+            localTabFolder.addEventListener('click', () => switchLocalTab('folder'));
+            pickLocalFileBtn.addEventListener('click', () => audioFileInput.click());
+            clearLocalHistoryBtn.addEventListener('click', () => { writeJson(LOCAL_HISTORY_KEY, []); renderLocalHistory(); });
+            pickFolderBtn.addEventListener('click', () => folderInput.click());
+            playAllFolderBtn.addEventListener('click', () => { if (!folderQueue.length) return showAudioToast('Primero selecciona una carpeta'); folderQueueIndex = 0; renderFolderQueue(); playFileObject(folderQueue[0], 'Carpeta'); });
+            clearFolderHistoryBtn.addEventListener('click', () => { writeJson(LOCAL_FOLDERS_KEY, []); renderFolderHistory(); });
+
+            localSearchInput.addEventListener('input', (e) => { localSearchQuery = e.target.value || ''; renderLocalHistory(); renderFolderQueue(); renderFolderHistory(); });
+            clearLocalSearchBtn.addEventListener('click', () => { localSearchQuery = ''; localSearchInput.value = ''; renderLocalHistory(); renderFolderQueue(); renderFolderHistory(); });
+
+            folderInput.addEventListener('change', (e) => {
+                const files = Array.from(e.target.files || []).filter(isMediaFile).sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name));
+                if (!files.length) return showAudioToast('No se encontraron canciones ni videos en esa carpeta');
+                const folderName = (files[0].webkitRelativePath || '').includes('/') ? files[0].webkitRelativePath.split('/')[0] : 'Carpeta local';
+                folderQueue = files; folderQueueIndex = 0; sessionFolderCache.set(folderName, files);
+                const hist = readJson(LOCAL_FOLDERS_KEY, []).filter((x) => x.name !== folderName);
+                hist.unshift({ name: folderName, count: files.length, savedAt: Date.now() });
+                writeJson(LOCAL_FOLDERS_KEY, hist.slice(0, 12));
+                renderFolderQueue(); renderFolderHistory(); playFileObject(files[0], folderName);
+            });
+
+            audioFileInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const path = file.webkitRelativePath || `Archivo local / ${file.name}`;
+                const hist = readJson(LOCAL_HISTORY_KEY, []).filter((x) => !(x.name === file.name && x.path === path));
+                hist.unshift({ name: file.name, path, savedAt: Date.now() });
+                writeJson(LOCAL_HISTORY_KEY, hist.slice(0, 20));
+                folderQueue = []; folderQueueIndex = -1; renderLocalHistory(); renderFolderQueue(); playFileObject(file, 'Reproduciendo');
+            });
+
+            bgMusic.addEventListener('ended', () => {
+                if (folderQueue.length > 1) { folderQueueIndex = (folderQueueIndex + 1) % folderQueue.length; renderFolderQueue(); playFileObject(folderQueue[folderQueueIndex], 'Siguiente pista'); }
+            });
+
+            toggleMusicBtn.addEventListener('click', toggleBackgroundMusic);
+
+            // Spotify
+            let activeSpotifyKey = '';
+            let activeSpotifyFilter = 'all';
+
+            function parseSpotifyInput(raw, fallbackType) {
+                const t = String(raw || '').trim();
+                const u = t.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|playlist|album)\/([A-Za-z0-9]+)/i);
+                if (u) return { type: u[1].toLowerCase(), id: u[2] };
+                const r = t.match(/^spotify:(track|playlist|album):([A-Za-z0-9]+)$/i);
+                if (r) return { type: r[1].toLowerCase(), id: r[2] };
+                const i = t.match(/^[A-Za-z0-9]{10,40}$/);
+                return i ? { type: fallbackType || 'playlist', id: i[0] } : null;
+            }
+
+            function switchSpotifyTab(tab) {
+                const isHistory = tab === 'history';
+                spotifyTabPlayer.classList.toggle('is-active', !isHistory);
+                spotifyTabHistory.classList.toggle('is-active', isHistory);
+                spotifyPlayerView.style.display = isHistory ? 'none' : 'block';
+                spotifyHistoryView.style.display = isHistory ? 'block' : 'none';
+                writeJson(SPOTIFY_STATE_KEY, { ...(readJson(SPOTIFY_STATE_KEY, {}) || {}), tab });
+            }
+
+            function renderSpotifyHistory() {
+                const items = readJson(SPOTIFY_HISTORY_KEY, []);
+                const filtered = activeSpotifyFilter === 'all' ? items : items.filter((x) => x.type === activeSpotifyFilter);
+                spotifyHistoryCount.textContent = `Recientes (${filtered.length}/${items.length})`;
+                if (!filtered.length) { spotifyHistoryList.innerHTML = '<div class="spotify-item"><span class="spotify-item__meta">No hay elementos en este filtro.</span></div>'; return; }
+                spotifyHistoryList.innerHTML = '';
+                filtered.forEach((entry) => {
+                    const key = `${entry.type}:${entry.id}`;
+                    const row = document.createElement('div'); row.className = `spotify-item${key === activeSpotifyKey ? ' is-active' : ''}`;
+                    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'spotify-item__play';
+                    btn.innerHTML = `<span class="spotify-item__badge">${entry.type}</span><span class="spotify-item__meta">${entry.label || key}</span>`;
+                    btn.addEventListener('click', () => loadSpotifyEmbed(entry.type, entry.id, { recordHistory: true, switchToPlayer: true, label: entry.label }));
+                    const del = document.createElement('button'); del.type = 'button'; del.className = 'spotify-item__del'; del.textContent = '✕';
+                    del.addEventListener('click', () => { writeJson(SPOTIFY_HISTORY_KEY, readJson(SPOTIFY_HISTORY_KEY, []).filter((x) => `${x.type}:${x.id}` !== key)); renderSpotifyHistory(); });
+                    row.appendChild(btn); row.appendChild(del); spotifyHistoryList.appendChild(row);
+                });
+            }
+
+            function loadSpotifyEmbed(type, id, opts = {}) {
+                const safeType = ['track', 'playlist', 'album'].includes(type) ? type : 'playlist';
+                const safeId = String(id || '').trim();
+                if (!safeId) return;
+                usingYouTubeDefault = false;
+                sendYouTubeCommand('pauseVideo');
+                activeMediaSource = 'spotify';
+                activeSpotifyKey = `${safeType}:${safeId}`;
+                spotifyTypeSelect.value = safeType;
+                spotifyEmbedWrap.classList.toggle('is-compact', safeType === 'track');
+                spotifyIframe.src = `https://open.spotify.com/embed/${safeType}/${safeId}?utm_source=generator&theme=0`;
+                writeJson(SPOTIFY_STATE_KEY, { ...(readJson(SPOTIFY_STATE_KEY, {}) || {}), type: safeType, id: safeId });
+                if (opts.recordHistory !== false) {
+                    const hist = readJson(SPOTIFY_HISTORY_KEY, []).filter((x) => `${x.type}:${x.id}` !== activeSpotifyKey);
+                    hist.unshift({ type: safeType, id: safeId, label: opts.label || `${safeType} • ${safeId}`, savedAt: Date.now() });
+                    writeJson(SPOTIFY_HISTORY_KEY, hist.slice(0, 15));
+                }
+                renderSpotifyHistory(); syncMiniPlayerUI();
+                if (opts.switchToPlayer) switchSpotifyTab('player');
+            }
+
+            spotifyBtn.addEventListener('click', () => {
+                const willOpen = !spotifyPanel.classList.contains('is-open');
+                spotifyPanel.classList.toggle('is-open', willOpen);
+                spotifyBtn.classList.toggle('is-open', willOpen);
+                if (willOpen) {
+                    localPanel.classList.remove('is-open');
+                    galleryPanel.classList.remove('is-open');
+                }
+            });
+            closeSpotifyBtn.addEventListener('click', () => { spotifyPanel.classList.remove('is-open'); spotifyBtn.classList.remove('is-open'); });
+            spotifyTabPlayer.addEventListener('click', () => switchSpotifyTab('player'));
+            spotifyTabHistory.addEventListener('click', () => switchSpotifyTab('history'));
+            spotifyFilters.addEventListener('click', (e) => {
+                const btn = e.target.closest('.spotify-filter-btn');
+                if (!btn) return;
+                activeSpotifyFilter = btn.dataset.filter || 'all';
+                spotifyFilters.querySelectorAll('.spotify-filter-btn').forEach((el) => el.classList.toggle('is-active', el === btn));
+                renderSpotifyHistory();
+            });
+            spotifyForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const parsed = parseSpotifyInput(spotifyInput.value, spotifyTypeSelect.value);
+                if (!parsed) return showAudioToast('Pega un enlace, URI o ID válido de Spotify');
+                loadSpotifyEmbed(parsed.type, parsed.id, { recordHistory: true, switchToPlayer: true, label: spotifyInput.value.trim() });
+                spotifyInput.value = '';
+            });
+            clearSpotifyHistoryBtn.addEventListener('click', () => { writeJson(SPOTIFY_HISTORY_KEY, []); renderSpotifyHistory(); });
+
+            const savedState = readJson(SPOTIFY_STATE_KEY, null);
+            const savedHist = readJson(SPOTIFY_HISTORY_KEY, []);
+            if (savedState && savedState.id) {
+                loadSpotifyEmbed(savedState.type, savedState.id, { recordHistory: false });
+                if (savedState.tab === 'history') switchSpotifyTab('history');
+            } else if (savedHist.length) {
+                loadSpotifyEmbed(savedHist[0].type, savedHist[0].id, { recordHistory: false });
+            } else {
+                loadSpotifyEmbed(SPOTIFY_DEFAULT_TYPE, SPOTIFY_DEFAULT_ID, { recordHistory: false });
+            }
+            activeMediaSource = 'local';
+
+            function stepMediaTrack(delta) {
+                if (activeMediaSource === 'spotify') {
+                    const items = readJson(SPOTIFY_HISTORY_KEY, []);
+                    if (!items.length) return showAudioToast('No hay más elementos en el historial de Spotify');
+                    const idx = items.findIndex((x) => `${x.type}:${x.id}` === activeSpotifyKey);
+                    const next = items[((idx >= 0 ? idx : 0) + delta + items.length) % items.length];
+                    loadSpotifyEmbed(next.type, next.id, { recordHistory: false, label: next.label });
+                    showAudioToast(`Spotify: ${next.label || next.id}`);
+                    return;
+                }
+                if (folderQueue.length > 1) {
+                    folderQueueIndex = (folderQueueIndex + delta + folderQueue.length) % folderQueue.length;
+                    renderFolderQueue(); playFileObject(folderQueue[folderQueueIndex], delta > 0 ? 'Siguiente pista' : 'Pista anterior');
+                } else if (bgMusic && isFinite(bgMusic.duration)) {
+                    bgMusic.currentTime = Math.max(0, Math.min(bgMusic.duration - 1, bgMusic.currentTime + delta * 10));
+                    showAudioToast(delta > 0 ? 'Adelantado 10s' : 'Retrocedido 10s');
+                }
+            }
+
+            miniPrevBtn.addEventListener('click', () => stepMediaTrack(-1));
+            miniNextBtn.addEventListener('click', () => stepMediaTrack(1));
+            miniPlayBtn.addEventListener('click', () => {
+                if (activeMediaSource === 'spotify') {
+                    spotifyPanel.classList.add('is-open');
+                    spotifyBtn.classList.add('is-open');
+                    localPanel.classList.remove('is-open');
+                    galleryPanel.classList.remove('is-open');
+                    switchSpotifyTab('player');
+                    showAudioToast('Usa el botón de play dentro del embed de Spotify');
+                    return;
+                }
+                toggleBackgroundMusic();
+            });
+
+            // Estrellas, parallax y chispas
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < 120; i++) {
+                const st = document.createElement('div'); st.className = 'star';
+                const sz = (Math.random() * 2 + 1).toFixed(1);
+                st.style.width = `${sz}px`; st.style.height = `${sz}px`;
+                st.style.left = `${(Math.random() * 100).toFixed(2)}%`; st.style.top = `${(Math.random() * 85).toFixed(2)}%`;
+                st.style.setProperty('--dur', `${(Math.random() * 3.5 + 2.5).toFixed(2)}s`);
+                st.style.setProperty('--delay', `${(Math.random() * 4).toFixed(2)}s`);
+                frag.appendChild(st);
+            }
+            starsLayer.appendChild(frag);
+            populateSparkles(sparklesContainer, 28);
+
+            const updateParallax = (x, y) => {
+                const nx = (x / window.innerWidth - 0.5) * 2;
+                const ny = (y / window.innerHeight - 0.5) * 2;
+                flowersStage.style.transform = `translate3d(${(-nx * 10).toFixed(1)}px, ${(-ny * 6).toFixed(1)}px, 0)`;
+            };
+            window.addEventListener('mousemove', (e) => updateParallax(e.clientX, e.clientY));
+            window.addEventListener('touchmove', (e) => { if (e.touches[0]) updateParallax(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('button')) return;
+                const colors = ['#ffe066', '#ff8fab', '#fff3b0', '#ffccd5'];
+                for (let i = 0; i < 10; i++) {
+                    const p = document.createElement('div'); p.className = 'burst-sparkle';
+                    const sz = Math.random() * 5 + 3, col = colors[i % colors.length];
+                    const ang = (Math.PI * 2 * i) / 10 + (Math.random() * 0.5 - 0.25), dist = Math.random() * 55 + 25;
+                    p.style.width = `${sz}px`; p.style.height = `${sz}px`; p.style.left = `${e.clientX}px`; p.style.top = `${e.clientY}px`;
+                    p.style.backgroundColor = col; p.style.boxShadow = `0 0 8px ${col}`;
+                    p.style.setProperty('--tx', `${Math.cos(ang) * dist}px`); p.style.setProperty('--ty', `${Math.sin(ang) * dist - 20}px`);
+                    document.body.appendChild(p); setTimeout(() => p.remove(), 1450);
+                }
+                const tulip = e.target.closest('.tulip');
+                if (tulip) { tulip.classList.remove('is-nudged'); void tulip.offsetWidth; tulip.classList.add('is-nudged'); }
+            });
+
+            replayBtn.addEventListener('click', restartFlowersAnimation);
+            backBtn.addEventListener('click', returnToWelcome);
+
+            renderLocalHistory();
+            renderFolderQueue();
+            renderFolderHistory();
+            renderSpotifyHistory();
+            renderGalleryGrid();
+            currentLocalTitle = 'RLNDT - Bad Bunny';
+            const ytFrame = document.getElementById('ytMusicFrame');
+            if (ytFrame && !ytFrame.src) {
+                ytFrame.src = getYouTubeEmbedUrl(YOUTUBE_DEFAULT_ID, false);
+            }
+            syncMiniPlayerUI();
+        });
+    </script>
+</body>
+</html>
