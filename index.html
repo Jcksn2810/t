@@ -837,7 +837,15 @@
                     linear-gradient(180deg, #020608 0%, #04090c 100%);
             }
             .welcome-card { padding: 2.1rem 1.4rem; border-radius: 1.5rem; gap: 1.25rem; }
-            .flowers { width: 92vmin; height: 88vmin; }
+            .flowers-stage {
+                align-items: center;
+                padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+            }
+            .flowers {
+                width: min(94vw, 440px);
+                height: min(72dvh, 620px);
+                transform: translateY(-2.5rem);
+            }
             .ui-controls {
                 bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
                 right: 0.65rem;
