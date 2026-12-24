@@ -1008,7 +1008,7 @@
                 <button type="button" class="local-btn-primary" id="addImageBtn">➕ Añadir imagen</button>
                 <button type="button" class="spotify-clear-btn" id="swapImageBtn">⇄ Intercambiar</button>
             </div>
-            <p class="local-item__path" id="galleryHint">Si abres el HTML solo, usa <strong>➕ Añadir imagen</strong> para cargar tu archivo JPG de Bellingham.</p>
+            <p class="local-item__path" id="galleryHint">Usa <strong>➕ Añadir imagen</strong> para cargar tus propias fotos y alternarlas con los tulipanes.</p>
             <div class="gallery-grid" id="galleryGrid"></div>
         </aside>
 
@@ -1486,14 +1486,7 @@
             const miniPlayBtn = document.getElementById('miniPlayBtn');
 
             const CUSTOM_IMAGES_KEY = 'tulipanes_custom_images_v1';
-            const BELLINGHAM_CANDIDATES = [
-                'https://placehold.co/960x640/0a1c22/ffe066?text=Bellingham+4K',
-                './Bellingham wallpaper 4K_6.jpg',
-                './Bellingham wallpaper 4K.jpg'
-            ];
             let activeImageId = 'tulips';
-            let bellinghamLoadFailed = false;
-            let bellinghamCandidateIndex = 0;
 
             function readCustomImages() {
                 try {
@@ -1511,7 +1504,6 @@
             function getAllGalleryItems() {
                 return [
                     { id: 'tulips', label: 'Tulipanes Nocturnos', kind: 'tulips' },
-                    { id: 'bellingham', label: 'Bellingham 4K', kind: 'image', src: BELLINGHAM_CANDIDATES[bellinghamCandidateIndex] },
                     ...readCustomImages()
                 ];
             }
@@ -1527,25 +1519,6 @@
                     flowersStage.style.display = 'flex';
                 } else {
                     flowersStage.style.display = 'none';
-                    customImageStageImg.onerror = () => {
-                        if (target.id === 'bellingham') {
-                            if (bellinghamCandidateIndex + 1 < BELLINGHAM_CANDIDATES.length) {
-                                bellinghamCandidateIndex++;
-                                customImageStageImg.src = BELLINGHAM_CANDIDATES[bellinghamCandidateIndex];
-                                renderGalleryGrid();
-                                return;
-                            }
-                            bellinghamLoadFailed = true;
-                            renderGalleryGrid();
-                            showAudioToast('No se encontró el JPG local de Bellingham • Usa "➕ Añadir imagen"');
-                        }
-                    };
-                    customImageStageImg.onload = () => {
-                        if (target.id === 'bellingham') {
-                            bellinghamLoadFailed = false;
-                            renderGalleryGrid();
-                        }
-                    };
                     customImageStageImg.src = target.src;
                     customImageStageImg.alt = target.label;
                     customImageStage.classList.add('is-active');
@@ -1568,30 +1541,11 @@
                     thumb.className = 'gallery-card__thumb';
                     if (item.kind === 'tulips') {
                         thumb.textContent = '🌷';
-                    } else if (item.id === 'bellingham' && bellinghamLoadFailed) {
-                        thumb.style.fontSize = '0.7rem';
-                        thumb.style.padding = '0.35rem';
-                        thumb.style.textAlign = 'center';
-                        thumb.textContent = 'Falta JPG local';
                     } else {
                         const img = document.createElement('img');
                         img.src = item.src;
                         img.alt = item.label;
                         img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:0.55rem;';
-                        img.onerror = () => {
-                            if (item.id === 'bellingham') {
-                                if (bellinghamCandidateIndex + 1 < BELLINGHAM_CANDIDATES.length) {
-                                    bellinghamCandidateIndex++;
-                                    img.src = BELLINGHAM_CANDIDATES[bellinghamCandidateIndex];
-                                    return;
-                                }
-                                bellinghamLoadFailed = true;
-                                thumb.style.fontSize = '0.7rem';
-                                thumb.style.padding = '0.35rem';
-                                thumb.style.textAlign = 'center';
-                                thumb.textContent = 'Falta JPG local';
-                            }
-                        };
                         thumb.appendChild(img);
                     }
 
