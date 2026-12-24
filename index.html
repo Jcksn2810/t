@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tulipanes Nocturnos - KLK Mami</title>
+    <title>Tulipanes Nocturnos - Hola Any</title>
     <!-- Tipografías elegantes con fallbacks del sistema -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -872,6 +872,7 @@
     </style>
 </head>
 <body>
+    <!-- Audio local por defecto con respaldo secundario -->
     <audio id="bgMusic" loop preload="none" playsinline>
         <source src="./video_1.mp4" type="video/mp4">
         <source src="./musica.mp3" type="audio/mpeg">
@@ -890,11 +891,12 @@
 
     <div class="audio-toast" id="audioToast" role="status" aria-live="polite"></div>
 
+    <!-- Mini reproductor flotante -->
     <aside class="mini-player" id="miniPlayer" aria-label="Mini reproductor">
-        <div class="mini-player__cover" id="miniCover" aria-hidden="true">🌷</div>
+        <div class="mini-player__cover" id="miniCover" aria-hidden="true">❄️</div>
         <div class="mini-player__meta">
-            <span class="mini-player__title" id="miniTitle">Tulipanes Nocturnos</span>
-            <span class="mini-player__source" id="miniSource">Local</span>
+            <span class="mini-player__title" id="miniTitle">video_1.mp4</span>
+            <span class="mini-player__source" id="miniSource">Música local</span>
         </div>
         <div class="mini-player__controls">
             <button type="button" class="mini-btn" id="miniPrevBtn" title="Anterior" aria-label="Pista anterior">⏮</button>
@@ -906,18 +908,20 @@
     <div class="night-backdrop"></div>
     <div class="stars-layer" id="starsLayer"></div>
 
+    <!-- Pantalla de bienvenida -->
     <section id="welcomeScreen" aria-label="Bienvenida">
         <div class="welcome-card">
-            <p class="romantic-phrase">"Por un beso de tu boca de lo que nunca me han dao, pide lo que tu quiera mami, toy enamorao."</p>
+            <p class="romantic-phrase">"¡Feliz Navidad! Fue un gusto ser tu angelito en este intercambio. Que cierres el año con tranquilidad y arranques el próximo con metas claras y buenos momentos."</p>
             <div class="welcome-header">
-                <h1 class="welcome-title">KLK <span class="name">Mami</span></h1>
-                <p class="welcome-subtitle">Eto e pa ti</p>
+                <h1 class="welcome-title">Hola <span class="name">Any</span></h1>
+                <p class="welcome-subtitle">Esto es para ti</p>
             </div>
-            <div class="tulip-emoji" aria-hidden="true">🌷</div>
-            <button type="button" class="cta-btn" onclick="showFlowers()">Mira que jevi</button>
+            <div class="tulip-emoji" aria-hidden="true">❄️</div>
+            <button type="button" class="cta-btn" onclick="showFlowers()">Toca aqui</button>
         </div>
     </section>
 
+    <!-- Escenario de tulipanes -->
     <main id="flowersScreen" class="not-started" aria-label="Jardín de tulipanes nocturnos">
         <div class="ambient-aura"></div>
         <div class="custom-image-stage" id="customImageStage" aria-label="Imagen seleccionada">
@@ -999,6 +1003,7 @@
 
         <div class="bottom-vignette"></div>
 
+        <!-- Galería personalizada sin Bellingham -->
         <aside class="gallery-panel" id="galleryPanel" aria-label="Galería e intercambio de imágenes">
             <div class="gallery-panel__header">
                 <div class="gallery-panel__title"><span>🖼️</span><span>Imágenes</span></div>
@@ -1012,6 +1017,7 @@
             <div class="gallery-grid" id="galleryGrid"></div>
         </aside>
 
+        <!-- Panel de música local y carpetas -->
         <aside class="local-panel" id="localPanel" aria-label="Música local e historial">
             <div class="local-panel__header">
                 <div class="local-panel__title"><span>🎵</span><span>Música local</span></div>
@@ -1052,6 +1058,7 @@
             </div>
         </aside>
 
+        <!-- Panel de Spotify Embed -->
         <aside class="spotify-panel" id="spotifyPanel" aria-label="Reproductor de Spotify">
             <div class="spotify-panel__header">
                 <div class="spotify-panel__title"><span>🎧</span><span>Spotify Embed</span></div>
@@ -1092,6 +1099,7 @@
             </div>
         </aside>
 
+        <!-- Barra inferior de controles -->
         <div class="ui-controls">
             <button class="btn-glass" id="backBtn" type="button" aria-label="Volver al inicio">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -1135,7 +1143,6 @@
 
         const LOCAL_HISTORY_KEY = 'tulipanes_local_music_history_v1';
         const LOCAL_FOLDERS_KEY = 'tulipanes_local_folders_history_v1';
-        const YOUTUBE_DEFAULT_URL = 'https://www.youtube.com/watch?v=q26TM_Gp5Rs';
         const YOUTUBE_DEFAULT_ID = 'q26TM_Gp5Rs';
         const SPOTIFY_DEFAULT_TYPE = 'playlist';
         const SPOTIFY_DEFAULT_ID = '37i9dQZF1DXcBWIGoYBM5M';
@@ -1206,7 +1213,7 @@
                 miniSource.textContent = folderQueue.length > 1
                     ? `Carpeta (${folderQueueIndex + 1}/${folderQueue.length})`
                     : (usingYouTubeDefault ? 'YouTube predeterminado' : 'Música local');
-                miniCover.textContent = usingYouTubeDefault ? '▶️' : '🌷';
+                miniCover.textContent = usingYouTubeDefault ? '▶️' : '❄️';
                 miniCover.classList.toggle('is-spinning', Boolean(isMusicEnabled));
                 miniPlayBtn.textContent = isMusicEnabled ? '⏸' : '▶';
             }
@@ -1540,7 +1547,7 @@
                     const thumb = document.createElement('div');
                     thumb.className = 'gallery-card__thumb';
                     if (item.kind === 'tulips') {
-                        thumb.textContent = '🌷';
+                        thumb.textContent = '❄️';
                     } else {
                         const img = document.createElement('img');
                         img.src = item.src;
@@ -1912,7 +1919,7 @@
                 toggleBackgroundMusic();
             });
 
-            // Estrellas, parallax y chispas
+            // Estrellas, paralaje y chispas
             const frag = document.createDocumentFragment();
             for (let i = 0; i < 120; i++) {
                 const st = document.createElement('div'); st.className = 'star';
