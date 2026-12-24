@@ -115,6 +115,11 @@
             pointer-events: none;
         }
 
+        @keyframes cardEntrance {
+            0% { opacity: 0; transform: translateY(18px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
         .welcome-card {
             position: relative;
             width: 100%;
@@ -837,15 +842,7 @@
                     linear-gradient(180deg, #020608 0%, #04090c 100%);
             }
             .welcome-card { padding: 2.1rem 1.4rem; border-radius: 1.5rem; gap: 1.25rem; }
-            .flowers-stage {
-                align-items: center;
-                padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
-            }
-            .flowers {
-                width: min(94vw, 440px);
-                height: min(72dvh, 620px);
-                transform: translateY(-2.5rem);
-            }
+            .flowers { width: 92vmin; height: 88vmin; }
             .ui-controls {
                 bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
                 right: 0.65rem;
@@ -875,7 +872,7 @@
     </style>
 </head>
 <body>
-    <audio id="bgMusic" loop preload="auto" playsinline>
+    <audio id="bgMusic" loop preload="none" playsinline>
         <source src="./video_1.mp4" type="video/mp4">
         <source src="./musica.mp3" type="audio/mpeg">
     </audio>
@@ -1021,7 +1018,7 @@
                 <button type="button" class="spotify-close" id="closeLocalBtn" aria-label="Cerrar panel de música local">✕</button>
             </div>
             <div class="yt-mobile-bar" id="ytMobileBar">
-                <span>▶️ Predeterminada: RLNDT - Bad Bunny</span>
+                <span>▶️ Predeterminada: video_1.mp4</span>
                 <a href="https://www.youtube.com/watch?v=q26TM_Gp5Rs" target="_blank" rel="noopener noreferrer">Abrir YT</a>
             </div>
             <div class="local-tabs" role="tablist">
@@ -1132,7 +1129,7 @@
         let folderQueue = [];
         let folderQueueIndex = -1;
         let activeMediaSource = 'local';
-        let currentLocalTitle = 'Tulipanes Nocturnos';
+        let currentLocalTitle = 'video_1.mp4';
         let localSearchQuery = '';
         const sessionFolderCache = new Map();
 
@@ -1149,7 +1146,7 @@
         let synthGain = null;
         let synthTimer = null;
         let synthStep = 0;
-        let usingYouTubeDefault = true;
+        let usingYouTubeDefault = false;
 
         function getYouTubeEmbedUrl(videoId, autoplay = true) {
             const params = new URLSearchParams({
@@ -1205,7 +1202,7 @@
                 miniCover.classList.remove('is-spinning');
                 miniPlayBtn.textContent = '▶';
             } else {
-                miniTitle.textContent = currentLocalTitle || 'RLNDT - Bad Bunny';
+                miniTitle.textContent = currentLocalTitle || 'video_1.mp4';
                 miniSource.textContent = folderQueue.length > 1
                     ? `Carpeta (${folderQueueIndex + 1}/${folderQueue.length})`
                     : (usingYouTubeDefault ? 'YouTube predeterminado' : 'Música local');
@@ -1238,7 +1235,7 @@
                 }
                 if (audioCtx.state === 'suspended') audioCtx.resume();
                 usingSynthFallback = true;
-                synthGain.gain.setTargetAtTime(0.18, audioCtx.currentTime, 0.35);
+                synthGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.35);
                 if (synthTimer) return;
 
                 const progression = [
@@ -1258,7 +1255,7 @@
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(bar.notes[beatInBar], now);
                     noteGain.gain.setValueAtTime(0.0001, now);
-                    noteGain.gain.exponentialRampToValueAtTime(0.28, now + 0.04);
+                    noteGain.gain.exponentialRampToValueAtTime(0.22, now + 0.04);
                     noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
                     osc.connect(noteGain);
                     noteGain.connect(synthGain);
@@ -1272,6 +1269,7 @@
                 updateMusicButtonUI(true);
             } catch (err) {
                 console.warn('Respaldo Web Audio no disponible:', err);
+                updateMusicButtonUI(true);
             }
         }
 
@@ -1314,7 +1312,7 @@
             const isMobile = window.matchMedia('(max-width: 640px)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
             isMusicEnabled = true;
             activeMediaSource = 'local';
-            currentLocalTitle = 'RLNDT - Bad Bunny';
+            currentLocalTitle = 'video_1.mp4';
 
             if (usingYouTubeDefault && ytFrame) {
                 stopSynthFallback(false);
@@ -1344,7 +1342,7 @@
                 updateMusicButtonUI(true);
             }).catch(() => {
                 startSynthFallback();
-                showAudioToast('Melodía nocturna activa • Usa "Musica local" o "Spotify"');
+                showAudioToast('Respaldo nocturno activo • Usa "Musica local" o "Spotify"');
             });
         }
 
@@ -1361,9 +1359,9 @@
                     if (!ytFrame.src) ytFrame.src = getYouTubeEmbedUrl(YOUTUBE_DEFAULT_ID, true);
                     else sendYouTubeCommand('playVideo');
                     updateMusicButtonUI(true);
-                } else if (usingSynthFallback) {
+                } else if (usingSynthFallback || !bgMusic || !bgMusic.src) {
                     startSynthFallback();
-                } else if (bgMusic) {
+                } else {
                     bgMusic.play().then(() => { fadeInHtmlAudio(bgMusic, 0.85); updateMusicButtonUI(true); }).catch(startSynthFallback);
                 }
             }
@@ -1467,15 +1465,31 @@
             const galleryGrid = document.getElementById('galleryGrid');
             const customImageStage = document.getElementById('customImageStage');
             const customImageStageImg = document.getElementById('customImageStageImg');
+            const spotifyBtn = document.getElementById('spotifyBtn');
+            const spotifyPanel = document.getElementById('spotifyPanel');
+            const closeSpotifyBtn = document.getElementById('closeSpotifyBtn');
+            const spotifyTabPlayer = document.getElementById('spotifyTabPlayer');
+            const spotifyTabHistory = document.getElementById('spotifyTabHistory');
+            const spotifyPlayerView = document.getElementById('spotifyPlayerView');
+            const spotifyHistoryView = document.getElementById('spotifyHistoryView');
+            const spotifyForm = document.getElementById('spotifyForm');
+            const spotifyTypeSelect = document.getElementById('spotifyTypeSelect');
+            const spotifyInput = document.getElementById('spotifyInput');
+            const spotifyEmbedWrap = document.getElementById('spotifyEmbedWrap');
+            const spotifyIframe = document.getElementById('spotifyIframe');
+            const spotifyHistoryCount = document.getElementById('spotifyHistoryCount');
+            const clearSpotifyHistoryBtn = document.getElementById('clearSpotifyHistoryBtn');
+            const spotifyFilters = document.getElementById('spotifyFilters');
+            const spotifyHistoryList = document.getElementById('spotifyHistoryList');
+            const miniPrevBtn = document.getElementById('miniPrevBtn');
+            const miniNextBtn = document.getElementById('miniNextBtn');
+            const miniPlayBtn = document.getElementById('miniPlayBtn');
 
             const CUSTOM_IMAGES_KEY = 'tulipanes_custom_images_v1';
             const BELLINGHAM_CANDIDATES = [
+                'https://placehold.co/960x640/0a1c22/ffe066?text=Bellingham+4K',
                 './Bellingham wallpaper 4K_6.jpg',
-                './Bellingham wallpaper 4K_5.jpg',
-                './Bellingham wallpaper 4K_4.jpg',
-                './Bellingham wallpaper 4K_3.jpg',
-                './Bellingham wallpaper 4K.jpg',
-                './bellingham-wallpaper.svg'
+                './Bellingham wallpaper 4K.jpg'
             ];
             let activeImageId = 'tulips';
             let bellinghamLoadFailed = false;
@@ -1697,7 +1711,7 @@
                 bgMusic.loop = folderQueue.length <= 1;
                 bgMusic.src = customObjectUrl;
                 bgMusic.load();
-                bgMusic.play().then(() => { fadeInHtmlAudio(bgMusic, 0.9); updateMusicButtonUI(true); showAudioToast(`${notifyPrefix}: ${file.name}`); }).catch(() => showAudioToast('No se pudo reproducir ese archivo'));
+                bgMusic.play().then(() => { fadeInHtmlAudio(bgMusic, 0.9); updateMusicButtonUI(true); showAudioToast(`${notifyPrefix}: ${file.name}`); }).catch(startSynthFallback);
             }
 
             function renderFolderQueue() {
@@ -1795,6 +1809,12 @@
                 writeJson(LOCAL_HISTORY_KEY, hist.slice(0, 20));
                 folderQueue = []; folderQueueIndex = -1; renderLocalHistory(); renderFolderQueue(); playFileObject(file, 'Reproduciendo');
             });
+
+            bgMusic.addEventListener('error', () => {
+                if (isMusicEnabled && activeMediaSource === 'local' && !customObjectUrl) {
+                    startSynthFallback();
+                }
+            }, true);
 
             bgMusic.addEventListener('ended', () => {
                 if (folderQueue.length > 1) { folderQueueIndex = (folderQueueIndex + 1) % folderQueue.length; renderFolderQueue(); playFileObject(folderQueue[folderQueueIndex], 'Siguiente pista'); }
@@ -1984,11 +2004,7 @@
             renderFolderHistory();
             renderSpotifyHistory();
             renderGalleryGrid();
-            currentLocalTitle = 'RLNDT - Bad Bunny';
-            const ytFrame = document.getElementById('ytMusicFrame');
-            if (ytFrame && !ytFrame.src) {
-                ytFrame.src = getYouTubeEmbedUrl(YOUTUBE_DEFAULT_ID, false);
-            }
+            currentLocalTitle = 'video_1.mp4';
             syncMiniPlayerUI();
         });
     </script>
